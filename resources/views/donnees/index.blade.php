@@ -10,7 +10,7 @@
     <h1>index</h1>
 
     <a href="ppp"><p>contenu page index</p></a>
-    <h3>{{ $name }}</h3>
+    <h3>{{ $named }}</h3>
     <h3>{{ $age }}</h3>
 
     @foreach ($names as $name)

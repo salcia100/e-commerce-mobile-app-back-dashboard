@@ -19,6 +19,6 @@ class PageController extends Controller
         $age = 22;
         $names =["nour","ali","nouha"];
 
-        return view('donnees.index')->with('name',$name)->with('age',$age)->with('names',$names);
+        return view('donnees.index')->with('named',$name)->with('age',$age)->with('names',$names);
     }
 }

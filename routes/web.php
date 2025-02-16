@@ -23,4 +23,9 @@ Route::get('/page2',[PageController::class,'afficherPage2']);
 
 Route::get('/affichage/donnees',[PageController::class,'donnees']);
 
-Route::get('/category/add',[CategoryController::class,'addCategory']);
+
+
+
+
+Route::get('/category/form',[CategoryController::class,'ShowFormCategory']);
+Route::post('/category/add',[CategoryController::class,'addCategory']);
