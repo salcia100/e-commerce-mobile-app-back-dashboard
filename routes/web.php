@@ -18,14 +18,3 @@ use App\Http\Controllers\PageController;
 Route::get('/', function () {
     return view('welcome');
 });
-Route::get('/page1',[PageController::class,'afficherPage1']);
-Route::get('/page2',[PageController::class,'afficherPage2']);
-
-Route::get('/affichage/donnees',[PageController::class,'donnees']);
-
-
-
-
-
-Route::get('/category/form',[CategoryController::class,'ShowFormCategory']);
-Route::post('/category/add',[CategoryController::class,'addCategory']);
