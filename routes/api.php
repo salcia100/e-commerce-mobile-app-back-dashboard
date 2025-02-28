@@ -27,11 +27,11 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('auth/profile', [AuthController::class, 'profile']);
 });
 
-Route::get('/product/index',[ProductController::class,'index']);
+Route::get('/product/showall',[ProductController::class,'index']);
 
-Route::get('/product/{id}',[ProductController::class,'show']);
+Route::get('/product/show/{id}',[ProductController::class,'show']);
 Route::get('/product/search',[ProductController::class,'search']);
-Route::post('/products',[ProductController::class,'store']);
-Route::put('/product/{id}',[ProductController::class,'update']);
-Route::delete('/product/{id}',[ProductController::class,'destroy']);
+Route::post('/products/add',[ProductController::class,'store']);
+Route::put('/product/update/{id}',[ProductController::class,'update']);
+Route::delete('/product/delete/{id}',[ProductController::class,'destroy']);
 Route::delete('/product/{vendor_id}',[ProductController::class,'getproductByVendor']);

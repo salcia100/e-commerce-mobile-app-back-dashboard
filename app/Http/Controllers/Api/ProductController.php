@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
 
 class ProductController extends Controller
 {
@@ -27,21 +29,29 @@ class ProductController extends Controller
      */
     public function store(Request $request)                        //ajouter produit
     {
-        $validatedData= $request->validate([                          // Validation des données reçues
+        $request->validate([                          // Validation des données reçues
 
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric',
             'stock' => 'required|integer',
-            'image' => 'nullable|string', 
-        ]);        
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048', 
+        ]);  
+        $imagePath = $request->file('image')->store('product', 'public');                                    //******storage */ 
+
+        $imageUrl =Storage::url($imagePath);
+
         $product = Product::create([
-            'name' => $validatedData['name'],
-            'description' => $validatedData['description'] ?? '',
+            'name' => $request->input('name'),
+            'description' => $request->input('description'),
             //'category' => $validatedData['category'],
-            'price' => $validatedData['price'],
-            'stock' => $validatedData['stock'],
-            'image' => $validatedData['image'] ?? '',
+            'price' => $request->input('price'),
+            'stock' => $request->input('stock'),
+            'image' => "http://127.0.0.1:8000".$imageUrl,                             // convertir path de storage local ->url
+        ]);
+        return response()->json([                                                    //**** */
+            'message' => 'Image uploaded successfully',
+            'product' => $product
         ]);
     }
 
