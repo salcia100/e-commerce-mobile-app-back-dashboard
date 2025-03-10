@@ -60,6 +60,7 @@ class AuthController extends Controller
                 "email"=>"required|email|unique:users,email",
                 "password"=>"required|confirmed",
                 "password_confirmation"=>"required",
+                "role" => "required|in:client,vendeur,admin",  // Validation du rôle             //########
             ]);
             if($validator->fails()){
                 return response()->json([
@@ -70,6 +71,10 @@ class AuthController extends Controller
             }
             $input['password']=Hash::make($request->password);
             $user =User::create($input);
+
+            // Attribution du rôle à l'utilisateur
+             $user->assignRole($request->role);  // Assigner le rôle                              //#########
+
             return response()->json([
                 "status"=>true,
                 "message"=>"user creer avec succes",
