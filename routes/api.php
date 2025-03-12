@@ -2,11 +2,12 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\CartController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\role\AdminController;
-use App\Http\Controllers\role\VendeurController;
-use App\Http\Controllers\role\ClientController;
+//use App\Http\Controllers\role\AdminController;
+//use App\Http\Controllers\role\VendeurController;
+//use App\Http\Controllers\role\ClientController;
 
 /*
 |--------------------------------------------------------------------------
@@ -18,27 +19,55 @@ use App\Http\Controllers\role\ClientController;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
-
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
-
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/auth/register', [AuthController::class, 'register']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
     Route::get('auth/profile', [AuthController::class, 'profile']);
+
+
+
+    // Client-specific routes
+    Route::middleware(['role:client'])->group(function () {
+
+        //product
+        Route::get('/product/showall', [ProductController::class, 'index']);
+        Route::get('/product/show/{id}', [ProductController::class, 'show']);
+        Route::get('/product/search', [ProductController::class, 'search']);
+        //cart
+        Route::post('/cart/add',[CartController::class,'addToCart']);
+        Route::get('/cart',[CartController::class,'getCart']);
+        Route::put('/cart/update/{id}',[CartController::class,'updateCart']);
+        Route::delete('/cart/remove/{id}',[CartController::class,'removeFromCart']);
+
+    });
+
+    // Vendor-specific routes
+    Route::middleware(['role:vendor'])->group(function () {
+
+        //product
+        Route::post('/products/add', [ProductController::class, 'store']);
+        Route::put('/product/update/{id}', [ProductController::class, 'update']);
+        Route::delete('/product/delete/{id}', [ProductController::class, 'destroy']);
+        Route::get('/product/{vendor_id}', [ProductController::class, 'getproductByVendor']);
+
+
+    });
+
+    // Admin-specific routes
+    Route::middleware(['role:admin'])->group(function () {
+
+    });
+
+
 });
 
-Route::get('/product/showall',[ProductController::class,'index']);
 
-Route::get('/product/show/{id}',[ProductController::class,'show']);
-Route::get('/product/search',[ProductController::class,'search']);
-Route::post('/products/add',[ProductController::class,'store']);
-Route::put('/product/update/{id}',[ProductController::class,'update']);
-Route::delete('/product/delete/{id}',[ProductController::class,'destroy']);
-Route::delete('/product/{vendor_id}',[ProductController::class,'getproductByVendor']);
 
-Route::get('/admin/dashboard',[AdminController::class,'dashboard']);
-Route::get('/vendeur/produits',[AdminController::class,'produits']);
-Route::get('/client/commandes',[AdminController::class,'commandes']);
+
+//Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);
+//Route::get('/vendeur/produits', [AdminController::class, 'produits']);
+//Route::get('/client/commandes', [AdminController::class, 'commandes']);

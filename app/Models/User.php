@@ -23,6 +23,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+
     ];
 
     /**
@@ -44,4 +45,24 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+
+    // Check if the user is a client
+    public function isClient()
+    {
+        return $this->role === 'client';
+    }
+
+    // Check if the user is a vendor
+    public function isVendor()
+    {
+        return $this->role === 'vendor';
+    }
+
+    // Check if the user is an admin
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
 }
