@@ -39,9 +39,19 @@ class AuthController extends Controller
                 ], 401);
             }
 
+
+            // Determine the welcome message based on the user's role
+            $message = match (true) {
+                $user->isAdmin()  => 'Welcome Admin',
+                $user->isVendor() => 'Welcome Vendor',
+                $user->isClient() => 'Welcome Client',
+                default           => 'Welcome'
+            };
+
+
             return response()->json([
                 "status" => true,
-                "message" => "user connecté avec succes",
+                "message" => "user connecté avec succes :" .$message,
                 "data" => [
                     "token" => $user->createToken('auth_user')->plainTextToken,
                     "token_type" => "Bearer",

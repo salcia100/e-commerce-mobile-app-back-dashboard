@@ -50,19 +50,19 @@ class User extends Authenticatable
     // Check if the user is a client
     public function isClient()
     {
-        return $this->role === 'client';
+        return $this->hasRole('client');
     }
 
     // Check if the user is a vendor
     public function isVendor()
     {
-        return $this->role === 'vendor';
+        return $this->hasRole('vendor');
     }
 
     // Check if the user is an admin
     public function isAdmin()
     {
-        return $this->role === 'admin';
+        return $this->hasRole('admin');
     }
 
 }
