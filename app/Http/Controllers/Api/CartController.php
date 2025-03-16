@@ -21,10 +21,30 @@ class CartController extends Controller
         // Get the correct price from the database
         $product = Product::find($request->product_id);
 
-        $cartItem = Cart::updateOrCreate( //If the product already exists in the user's cart, it updates the quantity.Otherwise, it creates a new cart item.
+
+        /*$cartItem = Cart::updateOrCreate( //If the product already exists in the user's cart, it updates the quantity.Otherwise, it creates a new cart item.
             ['user_id' => auth()->id(), 'product_id' => $request->product_id],
-            ['quantity' => DB::raw('quantity + ' . $request->quantity), 'price' => $product->price,]//to increment the quantity in the database.
-        );
+            ['quantity' => DB::raw('quantity + 1 '), 'price' => $product->price,]//to increment the quantity in the database.
+        );*/
+        // Vérifiez si le produit existe déjà dans le panier
+        $cartItem = Cart::where('user_id', auth()->id())
+            ->where('product_id', $request->product_id)
+            ->first();
+
+        if ($cartItem) {
+            // Si le produit existe, mettez à jour la quantité
+            $cartItem->quantity += $request->quantity;
+            $cartItem->save();
+        } else {
+            // Sinon, créez un nouvel élément dans le panier
+            $cartItem = Cart::create([
+                'user_id' => auth()->id(),
+                'product_id' => $request->product_id,
+                'quantity' => $request->quantity,
+                'price' => $product->price,
+            ]);
+        }
+
 
         return response()->json(['message' => 'Product added to cart', 'cart' => $cartItem]);
     }
@@ -36,6 +56,19 @@ class CartController extends Controller
         $cartItems = Cart::where('user_id', auth()->id())->with('product')->get();
         //Returns the cart items as JSON.
         return response()->json($cartItems);
+    }
+
+    public function getOneCartItem($id)
+    {
+        // Récupère un seul élément du panier pour l'utilisateur authentifié, basé sur l'ID du panier.
+        $cartItem = Cart::where('user_id', auth()->id())->where('id', $id)->with('product')->first();
+
+        // Vérifie si l'élément a été trouvé
+        if ($cartItem) {
+            return response()->json($cartItem);
+        } else {
+            return response()->json(['message' => 'Item not found'], 404);
+        }
     }
 
     //Update Cart Item Quantity

@@ -11,6 +11,8 @@ class Cart extends Model
     protected $table = 'cart';
     protected $fillable = ['user_id', 'product_id', 'quantity','price'];
 
+    protected $casts=['price'=> 'double'];
+
     //Defines a relationship between the Cart and User models, this means: Each cart entry belongs to one user
     public function user()
     {
