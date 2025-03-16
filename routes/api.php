@@ -3,8 +3,10 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\OrderController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
 //use App\Http\Controllers\role\AdminController;
 //use App\Http\Controllers\role\VendeurController;
 //use App\Http\Controllers\role\ClientController;
@@ -42,6 +44,10 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::get('/cart',[CartController::class,'getCart']);
         Route::put('/cart/update/{id}',[CartController::class,'updateCart']);
         Route::delete('/cart/remove/{id}',[CartController::class,'removeFromCart']);
+        //checkout
+        Route::post('/checkout', [OrderController::class, 'checkout']);
+        Route::get('/payment-success', [OrderController::class, 'paymentSuccess']);
+        Route::get('/checkout-failed', [OrderController::class, 'checkoutFailed']);
 
     });
 

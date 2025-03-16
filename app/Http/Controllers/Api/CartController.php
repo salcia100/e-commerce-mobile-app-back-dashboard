@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Product;
 use App\Models\Cart;
 use \DB;
 
@@ -17,9 +18,12 @@ class CartController extends Controller
             'quantity' => 'required|integer|min:1'  // Quantity must be at least 1
         ]);
 
+        // Get the correct price from the database
+        $product = Product::find($request->product_id);
+
         $cartItem = Cart::updateOrCreate( //If the product already exists in the user's cart, it updates the quantity.Otherwise, it creates a new cart item.
             ['user_id' => auth()->id(), 'product_id' => $request->product_id],
-            ['quantity' => DB::raw('quantity + ' . $request->quantity)]//to increment the quantity in the database.
+            ['quantity' => DB::raw('quantity + ' . $request->quantity), 'price' => $product->price,]//to increment the quantity in the database.
         );
 
         return response()->json(['message' => 'Product added to cart', 'cart' => $cartItem]);

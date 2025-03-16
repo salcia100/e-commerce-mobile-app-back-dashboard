@@ -9,7 +9,7 @@ class Cart extends Model
 {
     use HasFactory;
     protected $table = 'cart';
-    protected $fillable = ['user_id', 'product_id', 'quantity'];
+    protected $fillable = ['user_id', 'product_id', 'quantity','price'];
 
     //Defines a relationship between the Cart and User models, this means: Each cart entry belongs to one user
     public function user()

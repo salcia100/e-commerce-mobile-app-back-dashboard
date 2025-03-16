@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Models\User;
+use App\Models\Cart;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\OrderItem;
+use Srmklive\PayPal\Services\PayPal as PayPalClient;
+use Stripe\Stripe;
+use Stripe\Checkout\Session;
+
+
+class OrderController extends Controller
+{
+    public function checkout(Request $request)
+    {
+        // ✅ 1. Validate input (only user_id is needed)
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'shipping_address' =>'required',
+            //'items' => 'required|array',
+            //'items.*.product_id' => 'required|exists:products,id',
+            //'items.*.quantity' => 'required|integer|min:1',
+        ]);
+
+        // ✅ 2. Get the user's cart items
+        $user = User::find($request->user_id);
+        $cartItems = Cart::where('user_id', $user->id)->get();
+
+        if ($cartItems->isEmpty()) {
+            return response()->json(['error' => 'cart is Empty'], 400);
+        }
+
+        // ✅ 3. Calculate total price
+        $totalPrice = 0;
+        $lineItems = [];
+        $orderItems = [];
+
+        foreach ($cartItems as $cartItem) {
+            $product = \App\Models\Product::find($cartItem->product_id);
+            $totalPrice += $product->price * $cartItem->quantity;
+
+            // Prepare items for Stripe checkout
+            $lineItems[] = [
+                'price_data' => [
+                    'currency' => 'usd',
+                    'product_data' => [
+                        'name' => $product->name,
+                    ],
+                    'unit_amount' => $product->price * 100, // Convert to cents
+                ],
+                'quantity' => $cartItem->quantity,
+            ];
+
+            // Prepare order items
+            $orderItems[] = [
+                'product_id' => $cartItem->product_id,
+                'quantity' => $cartItem->quantity,
+                'price' => $product->price * $cartItem->quantity,
+            ];
+        }
+
+
+        // ✅ 4. Create the order (status: pending)
+        $order = Order::create([
+            'user_id' => $user->id,
+            'total_price' => $totalPrice,
+            'status' => 'pending', // Not paid yet
+            'shipping_address' => $request->shipping_address ?? 'Not provided'
+        ]);
+
+        // ✅ 5. Store order items
+        foreach ($orderItems as $item) {
+            OrderItem::create([
+                'order_id' => $order->id,
+                'product_id' => $item['product_id'],
+                'quantity' => $item['quantity'],
+                'price' => $item['price'],
+            ]);
+        }
+
+
+        // ✅ 6. Clear the user's cart after order is created
+        Cart::where('user_id', $user->id)->delete();
+
+
+
+        // ✅ 7. Redirect user to Stripe Checkout
+        Stripe::setApiKey(env('STRIPE_SECRET'));
+
+        $session = Session::create([
+            'payment_method_types' => ['card'],
+            'line_items' => $lineItems,
+            'mode' => 'payment',
+            'success_url' => url('/api/payment-success?order_id=' . $order->id),
+            'cancel_url' => url('/api/checkout-failed'),
+        ]);
+
+        return response()->json(['url' => $session->url]);
+    }
+
+    public function paymentSuccess(Request $request)
+    {
+        $order = Order::find($request->order_id);
+        if ($order) {
+            $order->update(['status' => 'paid']);
+            return response()->json(['message' => 'Payment successful']);
+        }
+
+        return response()->json(['error' => 'Order not found'], 404);
+    }
+
+    public function checkoutFailed()
+    {
+        return response()->json(['message' => 'Payment failed'], 400);
+    }
+}
+
+
+//*****foreach ($request->items as $item) {
+// $product = \App\Models\Product::find($item['product_id']);
+//$totalPrice += $product->price * $item['quantity'];
+
+// Prepare items for Stripe checkout
+//$lineItems[] = [
+//  'price_data' => [
+//    'currency' => 'usd',
+//  'product_data' => [
+//    'name' => $product->name,
+//],
+//   'unit_amount' => $product->price * 100, // Convert to cents
+//],
+//'quantity' => $item['quantity'],
+// ];
+//} */
