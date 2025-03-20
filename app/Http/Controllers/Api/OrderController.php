@@ -11,6 +11,8 @@ use App\Models\OrderItem;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
+use Illuminate\Support\Facades\Auth;
+
 
 
 class OrderController extends Controller
@@ -117,7 +119,71 @@ class OrderController extends Controller
     {
         return response()->json(['message' => 'Payment failed'], 400);
     }
+
+
+
+
+    public function getAllOrders()
+{
+    try {
+        // Récupérer l'utilisateur connecté
+        $user = Auth::user();
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Utilisateur non authentifié'
+            ], 401);
+        }
+
+        // Récupérer les commandes du client avec les produits commandés
+        $orders = Order::where('user_id', $user->id)
+            ->with(['orderItem.product']) // Charger les produits commandés
+            ->orderBy('created_at', 'desc') // Trier par date décroissante (dernières commandes en premier)
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'orders' => $orders
+        ], 200);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Erreur lors de la récupération des commandes',
+            'error' => $e->getMessage()
+        ], 500);
+    }
 }
+
+
+public function getOrderById($id)
+{
+    // pour trouver la commande par son ID
+    $order = Order::with('orderItem.product') // Charger aussi les éléments de la commande
+                 ->find($id);
+
+    // Vérifier si la commande existe
+    if ($order) {
+        return response()->json([
+            'success' => true,
+            'order' => $order
+        ], 200);
+    } else {
+        return response()->json([
+            'success' => false,
+            'message' => 'Commande non trouvée'
+        ], 404);
+    }
+}
+
+}
+
+
+
+
+
+
+
 
 
 //*****foreach ($request->items as $item) {

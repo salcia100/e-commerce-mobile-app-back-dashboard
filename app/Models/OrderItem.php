@@ -14,5 +14,12 @@ class OrderItem extends Model
     public function order()
     {
         return $this->belongsTo(Order::class);
+        
     }
+    // Dans le modèle OrderItem.php
+public function product()
+{
+    return $this->belongsTo(Product::class);
+}
+
 }

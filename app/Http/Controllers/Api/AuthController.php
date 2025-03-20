@@ -75,6 +75,7 @@ class AuthController extends Controller
                 "name" => "required",
                 "email" => "required|email|unique:users,email",
                 "password" => "required|confirmed",
+
                 //"role" => "required|in:client,vendor,admin",  // Validation du rôle             //########
             ]);
             if ($validator->fails()) {

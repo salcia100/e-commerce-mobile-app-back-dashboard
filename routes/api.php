@@ -51,6 +51,10 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::get('/payment-success', [OrderController::class, 'paymentSuccess']);
         Route::get('/checkout-failed', [OrderController::class, 'checkoutFailed']);
 
+        //commande
+        Route::get('/orders', [OrderController::class, 'getAllOrders']);
+        Route::get('/order/{id}',[OrderController::class,'getOrderById']);
+
     });
 
     // Vendor-specific routes
