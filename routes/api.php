@@ -4,12 +4,10 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\LikedProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-//use App\Http\Controllers\role\AdminController;
-//use App\Http\Controllers\role\VendeurController;
-//use App\Http\Controllers\role\ClientController;
 
 /*
 |--------------------------------------------------------------------------
@@ -55,6 +53,11 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::get('/orders', [OrderController::class, 'getAllOrders']);
         Route::get('/order/{id}',[OrderController::class,'getOrderById']);
 
+        //likes
+        Route::get('/likes',[LikedProductController::class,'index']);
+        Route::Post('/likes/add',[LikedProductController::class,'store']);
+        Route::delete('/likes/delete/{id}',[LikedProductController::class,'destroy']);
+
     });
 
     // Vendor-specific routes
@@ -76,10 +79,3 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
 
 });
-
-
-
-
-//Route::get('/admin/dashboard', [AdminController::class, 'dashboard']);
-//Route::get('/vendeur/produits', [AdminController::class, 'produits']);
-//Route::get('/client/commandes', [AdminController::class, 'commandes']);
