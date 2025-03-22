@@ -29,6 +29,8 @@ class OrderController extends Controller
         // ✅ 2. Valider les entrées (l'adresse est requise)
         $request->validate([
             'shipping_address' => 'required',
+            'name' => 'required',
+            'phone' => 'required',
         ]);
 
         // ✅ 2. Get the user's cart items
@@ -73,7 +75,10 @@ class OrderController extends Controller
             'user_id' => $user->id,
             'total_price' => $totalPrice,
             'status' => 'pending', // Not paid yet
-            'shipping_address' => $request->shipping_address ?? 'Not provided'
+            'shipping_address' => $request->shipping_address ?? 'Not provided',
+            'name' => $request->name ?? 'none',
+            'phone'=>$request->phone ?? 'none',
+
         ]);
 
         // ✅ 5. Store order items
@@ -179,28 +184,3 @@ class OrderController extends Controller
     }
 
 }
-
-
-
-
-
-
-
-
-
-//*****foreach ($request->items as $item) {
-// $product = \App\Models\Product::find($item['product_id']);
-//$totalPrice += $product->price * $item['quantity'];
-
-// Prepare items for Stripe checkout
-//$lineItems[] = [
-//  'price_data' => [
-//    'currency' => 'usd',
-//  'product_data' => [
-//    'name' => $product->name,
-//],
-//   'unit_amount' => $product->price * 100, // Convert to cents
-//],
-//'quantity' => $item['quantity'],
-// ];
-//} */

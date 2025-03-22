@@ -9,13 +9,13 @@ class Order extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'total_price', 'status', 'payment_id', 'shipping_address'];
+    protected $fillable = ['user_id', 'total_price','name','phone', 'status', 'payment_id', 'shipping_address'];
 
     public function orderItem()
     {
         return $this->hasMany(OrderItem::class);
     }
-    
-    
-    
+
+
+
 }
