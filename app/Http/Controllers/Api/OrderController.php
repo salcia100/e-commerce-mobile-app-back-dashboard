@@ -19,17 +19,19 @@ class OrderController extends Controller
 {
     public function checkout(Request $request)
     {
-        // ✅ 1. Validate input (only user_id is needed)
+
+        // ✅ 1. Vérifier si l'utilisateur est connecté
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['error' => 'Utilisateur non authentifié'], 401);
+        }
+
+        // ✅ 2. Valider les entrées (l'adresse est requise)
         $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'shipping_address' =>'required',
-            //'items' => 'required|array',
-            //'items.*.product_id' => 'required|exists:products,id',
-            //'items.*.quantity' => 'required|integer|min:1',
+            'shipping_address' => 'required',
         ]);
 
         // ✅ 2. Get the user's cart items
-        $user = User::find($request->user_id);
         $cartItems = Cart::where('user_id', $user->id)->get();
 
         if ($cartItems->isEmpty()) {
@@ -124,57 +126,57 @@ class OrderController extends Controller
 
 
     public function getAllOrders()
-{
-    try {
-        // Récupérer l'utilisateur connecté
-        $user = Auth::user();
+    {
+        try {
+            // Récupérer l'utilisateur connecté
+            $user = Auth::user();
 
-        if (!$user) {
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Utilisateur non authentifié'
+                ], 401);
+            }
+
+            // Récupérer les commandes du client avec les produits commandés
+            $orders = Order::where('user_id', $user->id)
+                ->with(['orderItem.product']) // Charger les produits commandés
+                ->orderBy('created_at', 'desc') // Trier par date décroissante (dernières commandes en premier)
+                ->get();
+
+            return response()->json([
+                'success' => true,
+                'orders' => $orders
+            ], 200);
+        } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Utilisateur non authentifié'
-            ], 401);
+                'message' => 'Erreur lors de la récupération des commandes',
+                'error' => $e->getMessage()
+            ], 500);
         }
-
-        // Récupérer les commandes du client avec les produits commandés
-        $orders = Order::where('user_id', $user->id)
-            ->with(['orderItem.product']) // Charger les produits commandés
-            ->orderBy('created_at', 'desc') // Trier par date décroissante (dernières commandes en premier)
-            ->get();
-
-        return response()->json([
-            'success' => true,
-            'orders' => $orders
-        ], 200);
-    } catch (\Exception $e) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Erreur lors de la récupération des commandes',
-            'error' => $e->getMessage()
-        ], 500);
     }
-}
 
 
-public function getOrderById($id)
-{
-    // pour trouver la commande par son ID
-    $order = Order::with('orderItem.product') // Charger aussi les éléments de la commande
-                 ->find($id);
+    public function getOrderById($id)
+    {
+        // pour trouver la commande par son ID
+        $order = Order::with('orderItem.product') // Charger aussi les éléments de la commande
+            ->find($id);
 
-    // Vérifier si la commande existe
-    if ($order) {
-        return response()->json([
-            'success' => true,
-            'order' => $order
-        ], 200);
-    } else {
-        return response()->json([
-            'success' => false,
-            'message' => 'Commande non trouvée'
-        ], 404);
+        // Vérifier si la commande existe
+        if ($order) {
+            return response()->json([
+                'success' => true,
+                'order' => $order
+            ], 200);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Commande non trouvée'
+            ], 404);
+        }
     }
-}
 
 }
 
