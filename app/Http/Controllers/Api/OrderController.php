@@ -42,12 +42,18 @@ class OrderController extends Controller
 
         // ✅ 3. Calculate total price
         $totalPrice = 0;
+        $totalQuantity = 0;
         $lineItems = [];
         $orderItems = [];
 
         foreach ($cartItems as $cartItem) {
             $product = \App\Models\Product::find($cartItem->product_id);
+
+            // ✅ Add to total price
             $totalPrice += $product->price * $cartItem->quantity;
+
+            // ✅ Add to total quantity
+            $totalQuantity += $cartItem->quantity;
 
             // Prepare items for Stripe checkout
             $lineItems[] = [
@@ -74,10 +80,11 @@ class OrderController extends Controller
         $order = Order::create([
             'user_id' => $user->id,
             'total_price' => $totalPrice,
-            'status' => 'pending', // Not paid yet
+            'status' => 'PENDING', // Not paid yet
             'shipping_address' => $request->shipping_address ?? 'Not provided',
             'name' => $request->name ?? 'none',
-            'phone'=>$request->phone ?? 'none',
+            'phone' => $request->phone ?? 'none',
+            'total_quantity'=>$totalQuantity,
 
         ]);
 
@@ -115,7 +122,7 @@ class OrderController extends Controller
     {
         $order = Order::find($request->order_id);
         if ($order) {
-            $order->update(['status' => 'paid']);
+            $order->update(['status' => 'PAID']);
             return response()->json(['message' => 'Payment successful']);
         }
 
