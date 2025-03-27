@@ -43,6 +43,9 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::put('/cart/update/{id}',[CartController::class,'updateCart']);
         Route::delete('/cart/remove/{id}',[CartController::class,'removeFromCart']);
         Route::get('/cart/{id}', [CartController::class, 'getOneCartItem']);
+        Route::put('/cart/incrementquantity/{id}',[CartController::class,'incrementquantity']);
+        Route::put('/cart/decrementquantity/{id}',[CartController::class,'decrementquantity']);
+
 
         //checkout
         Route::post('/checkout', [OrderController::class, 'checkout']);

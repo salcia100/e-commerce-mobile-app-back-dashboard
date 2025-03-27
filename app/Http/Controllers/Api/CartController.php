@@ -21,11 +21,6 @@ class CartController extends Controller
         // Get the correct price from the database
         $product = Product::find($request->product_id);
 
-
-        /*$cartItem = Cart::updateOrCreate( //If the product already exists in the user's cart, it updates the quantity.Otherwise, it creates a new cart item.
-            ['user_id' => auth()->id(), 'product_id' => $request->product_id],
-            ['quantity' => DB::raw('quantity + 1 '), 'price' => $product->price,]//to increment the quantity in the database.
-        );*/
         // Vérifiez si le produit existe déjà dans le panier
         $cartItem = Cart::where('user_id', auth()->id())
             ->where('product_id', $request->product_id)
@@ -86,6 +81,29 @@ class CartController extends Controller
 
         return response()->json(['message' => 'Cart updated', 'cart' => $cartItem]);
     }
+
+
+
+    public function incrementquantity($id)
+    {
+        $cartItem = Cart::where('user_id', auth()->id())->where('id', $id)->first();
+        if (!$cartItem) {
+            return response()->json(['message' => 'Cart item not found'], 404);
+        }
+        $cartItem->increment('quantity');
+        return response()->json(['message' => 'Cart updated', 'cart' => $cartItem]);
+    }
+    public function decrementquantity($id)
+    {
+        $cartItem = Cart::where('user_id', auth()->id())->where('id', $id)->first();
+        if (!$cartItem) {
+            return response()->json(['message' => 'Cart item not found'], 404);
+        }
+        $cartItem->decrement('quantity');
+        return response()->json(['message' => 'Cart updated', 'cart' => $cartItem]);
+    }
+
+
 
     //Remove Product from Cart
     public function removeFromCart($id)
