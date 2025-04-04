@@ -8,5 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     use HasFactory;
-    protected $fillable = ['name',  'description','price', 'stock','image'];        // Ajoute les champs que je veux afficher
+    protected $fillable = ['name',  'description','price', 'stock','image','user_id'];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
 }
