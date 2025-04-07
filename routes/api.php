@@ -70,9 +70,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('/products/add', [ProductController::class, 'store']);
         Route::put('/product/update/{id}', [ProductController::class, 'update']);
         Route::delete('/product/delete/{id}', [ProductController::class, 'destroy']);
-        Route::get('/product/{vendor_id}', [ProductController::class, 'getproductByVendor']);
-
-
+        Route::get('/VendorProducts', [ProductController::class, 'getproductByVendor']);
+        Route::get('/vendorOrders', [OrderController::class, 'getVendorOrders']);
     });
 
     // Admin-specific routes

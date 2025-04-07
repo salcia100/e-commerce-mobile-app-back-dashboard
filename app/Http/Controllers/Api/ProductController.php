@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
+
 
 
 class ProductController extends Controller
@@ -97,55 +99,54 @@ class ProductController extends Controller
     }
 
 
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Product $product)
-    {
-        //
-    }
-
     /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, $id)
     {
-        $product = Product::find($id);                     // Trouver le produit par son ID
-
-
+        $product = Product::find($id);
         if (!$product) {
             return response()->json(['message' => 'Produit non trouvé'], 404);
         }
 
-        $validatedData = $request->validate([                           // Valider les données envoyées par le vendeur
+        // Validate incoming data
+        $request->validate([
             'name' => 'sometimes|string|max:255',
-            'description' => 'sometimes|string',
+            'description' => 'sometimes|string|nullable',
             'price' => 'sometimes|numeric|min:0',
             'stock' => 'sometimes|integer|min:0',
-            'image' => 'sometimes|url',
-            //'category' => 'sometimes|string|max:255'
+            'image' => 'sometimes|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $product->update($validatedData);                // Mettre à jour le produit avec les nouvelles données
+        // Handle image if uploaded
+        if ($request->hasFile('image')) {
+            if ($product->image && Storage::exists(str_replace('http://127.0.0.1:8000/storage/', '', $product->image))) {
+                Storage::delete(str_replace('http://127.0.0.1:8000/storage/', '', $product->image));
+            }
 
-        return response()->json([                           // Retourner une réponse JSON avec le produit mis à jour
+            $imagePath = $request->file('image')->store('product', 'public');
+            $product->image = "http://127.0.0.1:8000" . Storage::url($imagePath);
+        }
+
+        // Update only fields that are actually in the request
+        $fieldsToUpdate = $request->only(['name', 'description', 'price', 'stock']);
+        $product->update($fieldsToUpdate);
+
+        return response()->json([
             'message' => 'Produit mis à jour avec succès',
             'product' => $product
-        ], 200);
+        ]);
     }
 
 
-    public function getproductByVendor($vendor_id)
+    public function getproductByVendor()
     {
-        // Rechercher les produits où le vendor_id correspond à l'ID du vendeur
-        $products = Product::where('vendor_id', $vendor_id)->get();
-
+        $user = Auth::user();
+        $products = $user->products;
         // Vérifier si le vendeur a des produits
         if ($products->isEmpty()) {
             return response()->json(['message' => 'Aucun produit trouvé pour ce vendeur'], 404);
         }
-
         // Retourner la liste des produits en JSON
         return response()->json($products);
     }

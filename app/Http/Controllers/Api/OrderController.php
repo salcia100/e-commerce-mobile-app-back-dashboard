@@ -84,7 +84,7 @@ class OrderController extends Controller
             'shipping_address' => $request->shipping_address ?? 'Not provided',
             'name' => $request->name ?? 'none',
             'phone' => $request->phone ?? 'none',
-            'total_quantity'=>$totalQuantity,
+            'total_quantity' => $totalQuantity,
 
         ]);
 
@@ -189,5 +189,23 @@ class OrderController extends Controller
             ], 404);
         }
     }
+
+
+    public function getVendorOrders()
+{
+    $vendorId = Auth::id();
+
+    $orders = Order::whereHas('orderItem.product', function ($query) use ($vendorId) {
+        $query->where('user_id', $vendorId);
+    })
+    ->with(['orderItem' => function ($query) use ($vendorId) {
+        $query->whereHas('product', function ($q) use ($vendorId) {
+            $q->where('user_id', $vendorId);
+        })->with('product');
+    }])
+    ->get();
+
+    return response()->json($orders);
+}
 
 }
