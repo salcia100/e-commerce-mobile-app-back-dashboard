@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\LikedProductController;
+use App\Http\Controllers\Api\CategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,10 @@ use Illuminate\Support\Facades\Route;
 */
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/auth/register', [AuthController::class, 'register']);
+
+// liste des produits de category Accessible par tous
+Route::get('/categories/{id}/products', [CategoryController::class, 'productsByCategory']);
+Route::get('/categories/show', [CategoryController::class, 'index']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/user', function (Request $request) {
@@ -72,12 +77,23 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::delete('/product/delete/{id}', [ProductController::class, 'destroy']);
         Route::get('/VendorProducts', [ProductController::class, 'getproductByVendor']);
         Route::get('/vendorOrders', [OrderController::class, 'getVendorOrders']);
+
+        
+       
+        
+
     });
 
     // Admin-specific routes
     Route::middleware(['role:admin'])->group(function () {
 
+        //category
+        Route::post('/categories/add', [CategoryController::class, 'store']);
+        Route::put('/categorie/update/{id}', [CategoryController::class, 'update']);
+        Route::delete('/categories/delete/{id}', [CategoryController::class, 'destroy']);
+
     });
 
 
 });
+       
