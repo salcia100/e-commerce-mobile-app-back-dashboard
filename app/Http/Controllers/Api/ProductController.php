@@ -39,6 +39,8 @@ class ProductController extends Controller
             'stock' => 'required|integer',
             'image' => 'required|max:2048', // Accepte soit une URL, soit un fichier
             //'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'category_id'=>'sometimes|integer|min:0',
+
         ]);
         /*$imagePath = $request->file('image')->store('product', 'public');  //******storage
         $imageUrl = Storage::url($imagePath);*/
@@ -54,11 +56,11 @@ class ProductController extends Controller
         $product = Product::create([
             'name' => $request->input('name'),
             'description' => $request->input('description'),
-            //'category' => $validatedData['category'],
             'price' => $request->input('price'),
             'stock' => $request->input('stock'),
             'image' => "http://127.0.0.1:8000" . $imageUrl,  // convertir path de storage local ->url
             'user_id' => auth()->id(),
+            'category_id' => $request->input('category_id'),
         ]);
         return response()->json([
             'message' => 'Image uploaded successfully',
