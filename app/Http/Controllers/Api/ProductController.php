@@ -169,4 +169,95 @@ class ProductController extends Controller
 
         return response()->json(['message' => 'Produit supprimé avec succès']);            // Retourner une réponse
     }
+
+
+
+/*public function filter(Request $request)
+{
+    $query = Product::query();
+
+    // Filtrer par prix
+    if ($request->has('min_price') && $request->has('max_price')) {
+        $query->whereBetween('price', [$request->min_price, $request->max_price]);
+    }
+
+    // Filtrer par couleur
+    if ($request->has('colors')) {
+        $query->whereIn('color', $request->colors);
+    }
+
+    // Filtrer par rating
+    if ($request->has('rating')) {
+        $query->where('rating', '>=', $request->rating);
+    }
+
+    // Filtrer par catégorie
+    if ($request->has('category_id')) {
+        $query->where('category_id', $request->category_id);
+    }
+
+    // Filtrer par discount
+    if ($request->has('discounts')) {
+        $query->whereIn('discount', $request->discounts);
+    }
+
+    $products = $query->get();
+
+    return response()->json($products);
+    /*$products = Product::where('category_id', 17)->get();
+return response()->json($products);
+}*/
+
+public function filter(Request $request)
+{
+    $query = Product::query(); // Commence avec une requête de base sur la table Product
+
+    // Filtrer par prix (min et max)
+    if ($request->has('min_price') && $request->has('max_price')) {
+        $query->whereBetween('price', [$request->min_price, $request->max_price]);
+    }
+
+    // Filtrer par couleur
+    if ($request->has('colors')) {
+        // Assure-toi que 'colors' est un tableau
+        $colors = $request->colors;
+        if (is_array($colors)) {
+            $query->whereIn('color', $colors);
+        } else {
+            return response()->json(['error' => 'Les couleurs doivent être envoyées sous forme de tableau.'], 400);
+        }
+    }
+
+    // Filtrer par rating
+    if ($request->has('rating')) {
+        // Filtrer les produits dont le rating est supérieur ou égal à la valeur donnée
+        $query->where('rating', '>=', $request->rating);
+    }
+
+    // Filtrer par catégorie (category_id)
+    if ($request->has('category_id')) {
+        $query->where('category_id', $request->category_id);
+    }
+
+    // Filtrer par discount
+    if ($request->has('discounts')) {
+        // Assure-toi que 'discounts' est un tableau
+        $discounts = $request->discounts;
+        if (is_array($discounts)) {
+            $query->whereIn('discount', $discounts);
+        } else {
+            return response()->json(['error' => 'Les discounts doivent être envoyés sous forme de tableau.'], 400);
+        }
+    }
+
+    // Exécuter la requête et récupérer les produits filtrés
+    $products = $query->get();
+
+    // Retourner les résultats sous forme de réponse JSON
+    return response()->json([
+        'success' => true,
+        'products' => $products,
+    ]);
+}
+
 }
