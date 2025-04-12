@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PageController;
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -16,5 +16,5 @@ use App\Http\Controllers\PageController;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('dashboard.admin');
 });
