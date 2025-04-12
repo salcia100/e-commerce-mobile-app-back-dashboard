@@ -40,18 +40,9 @@ class AuthController extends Controller
             }
 
 
-            // Determine the welcome message based on the user's role
-            $message = match (true) {
-                $user->isAdmin()  => 'Welcome Admin',
-                $user->isVendor() => 'Welcome Vendor',
-                $user->isClient() => 'Welcome Client',
-                default           => 'Welcome'
-            };
-
-
             return response()->json([
                 "status" => true,
-                "message" => "user connecté avec succes :" .$message,
+                "message" => "user connecté avec succes " ,
                 "data" => [
                     "token" => $user->createToken('auth_user')->plainTextToken,
                     "token_type" => "Bearer",
@@ -87,15 +78,6 @@ class AuthController extends Controller
             }
             $input['password'] = Hash::make($request->password);
             $user = User::create($input);
-
-            // Assign roles based on user role input
-            if ($request->role == 'vendor') {
-                $user->assignRole(['client', 'vendor']);
-            } elseif ($request->role == 'admin') {
-                $user->assignRole(['client', 'vendor', 'admin']);
-            } else {
-                $user->assignRole('client');
-            }  // Assigner le rôle                              //#########
 
             return response()->json([
                 "status" => true,

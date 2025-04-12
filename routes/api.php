@@ -23,9 +23,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/auth/register', [AuthController::class, 'register']);
 
-// liste des produits de category Accessible par tous
-Route::get('/categories/{id}/products', [CategoryController::class, 'productsByCategory']);
-Route::get('/categories/show', [CategoryController::class, 'index']);
+
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/user', function (Request $request) {
@@ -35,70 +33,67 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
 
 
-    // Client-specific routes
-    Route::middleware(['role:client'])->group(function () {
+    // liste des produits de category Accessible par tous
+    Route::get('/categories/{id}/products', [CategoryController::class, 'productsByCategory']);
+    Route::get('/categories/show', [CategoryController::class, 'index']);
 
-        //product
-        Route::get('/product/showall', [ProductController::class, 'index']);
-        Route::get('/product/show/{id}', [ProductController::class, 'show']);
-        Route::get('/product/search', [ProductController::class, 'search']);
+    //product
+    Route::get('/product/showall', [ProductController::class, 'index']);
+    Route::get('/product/show/{id}', [ProductController::class, 'show']);
+    Route::get('/product/search', [ProductController::class, 'search']);
 
-        //filter
-        Route::get('/products/filter', [ProductController::class, 'filter']);
-
-
-        //cart
-        Route::post('/cart/add',[CartController::class,'addToCart']);
-        Route::get('/cart',[CartController::class,'getCart']);
-        Route::put('/cart/update/{id}',[CartController::class,'updateCart']);
-        Route::delete('/cart/remove/{id}',[CartController::class,'removeFromCart']);
-        Route::get('/cart/{id}', [CartController::class, 'getOneCartItem']);
-        Route::put('/cart/incrementquantity/{id}',[CartController::class,'incrementquantity']);
-        Route::put('/cart/decrementquantity/{id}',[CartController::class,'decrementquantity']);
+    //filter
+    Route::get('/products/filter', [ProductController::class, 'filter']);
 
 
-        //checkout
-        Route::post('/checkout', [OrderController::class, 'checkout']);
-        Route::get('/payment-success', [OrderController::class, 'paymentSuccess']);
-        Route::get('/checkout-failed', [OrderController::class, 'checkoutFailed']);
+    //cart
+    Route::post('/cart/add', [CartController::class, 'addToCart']);
+    Route::get('/cart', [CartController::class, 'getCart']);
+    Route::put('/cart/update/{id}', [CartController::class, 'updateCart']);
+    Route::delete('/cart/remove/{id}', [CartController::class, 'removeFromCart']);
+    Route::get('/cart/{id}', [CartController::class, 'getOneCartItem']);
+    Route::put('/cart/incrementquantity/{id}', [CartController::class, 'incrementquantity']);
+    Route::put('/cart/decrementquantity/{id}', [CartController::class, 'decrementquantity']);
 
-        //commande
-        Route::get('/orders', [OrderController::class, 'getAllOrders']);
-        Route::get('/order/{id}',[OrderController::class,'getOrderById']);
 
-        //likes
-        Route::get('/likes',[LikedProductController::class,'index']);
-        Route::Post('/likes/add',[LikedProductController::class,'store']);
-        Route::delete('/likes/delete/{id}',[LikedProductController::class,'destroy']);
+    //checkout
+    Route::post('/checkout', [OrderController::class, 'checkout']);
+    Route::get('/payment-success', [OrderController::class, 'paymentSuccess']);
+    Route::get('/checkout-failed', [OrderController::class, 'checkoutFailed']);
 
-    });
+    //commande
+    Route::get('/orders', [OrderController::class, 'getAllOrders']);
+    Route::get('/order/{id}', [OrderController::class, 'getOrderById']);
 
-    // Vendor-specific routes
-    Route::middleware(['role:vendor'])->group(function () {
+    //likes
+    Route::get('/likes', [LikedProductController::class, 'index']);
+    Route::Post('/likes/add', [LikedProductController::class, 'store']);
+    Route::delete('/likes/delete/{id}', [LikedProductController::class, 'destroy']);
 
-        //product
-        Route::post('/products/add', [ProductController::class, 'store']);
-        Route::put('/product/update/{id}', [ProductController::class, 'update']);
-        Route::delete('/product/delete/{id}', [ProductController::class, 'destroy']);
-        Route::get('/VendorProducts', [ProductController::class, 'getproductByVendor']);
-        Route::get('/vendorOrders', [OrderController::class, 'getVendorOrders']);
+    //product
+    Route::post('/products/add', [ProductController::class, 'store']);
+    Route::put('/product/update/{id}', [ProductController::class, 'update']);
+    Route::delete('/product/delete/{id}', [ProductController::class, 'destroy']);
+    Route::get('/VendorProducts', [ProductController::class, 'getproductByVendor']);
+    Route::get('/vendorOrders', [OrderController::class, 'getVendorOrders']);
 
-        
-       
-        
 
-    });
 
-    // Admin-specific routes
-    Route::middleware(['role:admin'])->group(function () {
 
-        //category
-        Route::post('/categories/add', [CategoryController::class, 'store']);
-        Route::put('/categorie/update/{id}', [CategoryController::class, 'update']);
-        Route::delete('/categories/delete/{id}', [CategoryController::class, 'destroy']);
 
-    });
+
+
+
+
+    //admin
+
+    //category
+    Route::post('/categories/add', [CategoryController::class, 'store']);
+    Route::put('/categorie/update/{id}', [CategoryController::class, 'update']);
+    Route::delete('/categories/delete/{id}', [CategoryController::class, 'destroy']);
+
+
 
 
 });
-       
+
