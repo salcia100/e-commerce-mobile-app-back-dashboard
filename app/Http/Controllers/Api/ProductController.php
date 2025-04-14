@@ -171,43 +171,6 @@ class ProductController extends Controller
     }
 
 
-
-/*public function filter(Request $request)
-{
-    $query = Product::query();
-
-    // Filtrer par prix
-    if ($request->has('min_price') && $request->has('max_price')) {
-        $query->whereBetween('price', [$request->min_price, $request->max_price]);
-    }
-
-    // Filtrer par couleur
-    if ($request->has('colors')) {
-        $query->whereIn('color', $request->colors);
-    }
-
-    // Filtrer par rating
-    if ($request->has('rating')) {
-        $query->where('rating', '>=', $request->rating);
-    }
-
-    // Filtrer par catégorie
-    if ($request->has('category_id')) {
-        $query->where('category_id', $request->category_id);
-    }
-
-    // Filtrer par discount
-    if ($request->has('discounts')) {
-        $query->whereIn('discount', $request->discounts);
-    }
-
-    $products = $query->get();
-
-    return response()->json($products);
-    /*$products = Product::where('category_id', 17)->get();
-return response()->json($products);
-}*/
-
 public function filter(Request $request)
 {
     $query = Product::query(); // Commence avec une requête de base sur la table Product
@@ -218,7 +181,7 @@ public function filter(Request $request)
     }
 
     // Filtrer par couleur
-    if ($request->has('colors')) {
+    if ($request->has('colors') && is_array($request->colors) && count($request->colors) > 0) {
         // Assure-toi que 'colors' est un tableau
         $colors = $request->colors;
         if (is_array($colors)) {
@@ -240,7 +203,7 @@ public function filter(Request $request)
     }
 
     // Filtrer par discount
-    if ($request->has('discounts')) {
+    if ($request->has('discounts') && is_array($request->discounts) && count($request->discounts) > 0) {
         // Assure-toi que 'discounts' est un tableau
         $discounts = $request->discounts;
         if (is_array($discounts)) {
