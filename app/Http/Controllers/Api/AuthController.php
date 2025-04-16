@@ -42,7 +42,7 @@ class AuthController extends Controller
 
             return response()->json([
                 "status" => true,
-                "message" => "user connecté avec succes " ,
+                "message" => "user connecté avec succes ",
                 "data" => [
                     "token" => $user->createToken('auth_user')->plainTextToken,
                     "token_type" => "Bearer",
@@ -97,10 +97,28 @@ class AuthController extends Controller
     }
     public function profile(Request $request)
     {
+
+        $user = $request->user()->load('avatar');
         return response()->json([
             "status" => true,
             "message" => "profile  utilisateur",
-            "data" => $request->user(),
+            "data" => $user,
+        ]);
+    }
+
+    public function updateAvatar(Request $request)
+    {
+        $request->validate([
+            'avatar_id' => 'required|exists:avatars,id',
+        ]);
+
+        $user = Auth::user(); // Get the authenticated user
+        $user->avatar_id = $request->input('avatar_id');
+        $user->save();
+
+        return response()->json([
+            'message' => 'Avatar updated successfully.',
+            'user' => $user,
         ]);
     }
 }

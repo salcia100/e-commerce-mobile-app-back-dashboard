@@ -14,6 +14,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        //avatar $table
+        $this->call(AvatarSeeder::class);
+
+
         //création des roles                                                      /******* */
         $roleClient = Role::firstOrCreate(['name' => 'client','guard_name' => 'api']);              //vérifie si le role existe dans la bd sinon il le crée automatiquement
         $roleVendeur = Role::firstOrCreate(['name' => 'vendeur','guard_name' => 'api']);
@@ -99,5 +103,5 @@ class DatabaseSeeder extends Seeder
         //     'name' => 'Test User',
         //     'email' => 'test@example.com',
         // ]);
-    
+
 }

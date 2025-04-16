@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\LikedProductController;
 use App\Http\Controllers\Api\CategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AvatarController;
 
 
 /*
@@ -30,7 +31,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         return $request->user();
     });
     Route::get('auth/profile', [AuthController::class, 'profile']);
-
+    Route::get('/avatars', [AvatarController::class, 'index']);  // Afficher tous les avatars
+    Route::put('auth/profile/update', [AuthController::class, 'updateAvatar']);
 
 
     // liste des produits de category Accessible par tous
@@ -92,7 +94,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::put('/categorie/update/{id}', [CategoryController::class, 'update']);
     Route::delete('/categories/delete/{id}', [CategoryController::class, 'destroy']);
 
-
+    Route::post('/avatars/add', [AvatarController::class, 'store']);  // Ajouter un avatar
+    Route::delete('/avatars/{id}', [AvatarController::class, 'destroy']);  // Supprimer un avatar
 
 
 });
