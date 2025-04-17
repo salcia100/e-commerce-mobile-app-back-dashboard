@@ -40,6 +40,12 @@ class ProductController extends Controller
             'image' => 'required|max:2048', // Accepte soit une URL, soit un fichier
             //'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
             'category_id'=>'sometimes|integer|min:0',
+           'color' => 'nullable|array',
+           'color.*' => 'string',
+           'size' => 'nullable|array',
+           'size.*' => 'string',
+           'rating' => 'nullable|numeric|min:0|max:5',
+           'review' => 'nullable|string',
 
         ]);
         /*$imagePath = $request->file('image')->store('product', 'public');  //******storage
@@ -53,6 +59,7 @@ class ProductController extends Controller
             $imageUrl = $request->input('image'); // URL directement enregistrée
         }
 
+
         $product = Product::create([
             'name' => $request->input('name'),
             'description' => $request->input('description'),
@@ -61,10 +68,28 @@ class ProductController extends Controller
             'image' => "http://127.0.0.1:8000" . $imageUrl,  // convertir path de storage local ->url
             'user_id' => auth()->id(),
             'category_id' => $request->input('category_id'),
+            'color' => json_encode($request->input('color')),
+            'size' => json_encode($request->input('size')),
+            'rating' => $request->input('rating', 0),
+
+            
         ]);
+
         return response()->json([
             'message' => 'Image uploaded successfully',
-            'product' => $product
+            'product' => [
+        'id' => $product->id,
+        'name' => $product->name,
+        'description' => $product->description,
+        'price' => $product->price,
+        'stock' => $product->stock,
+        'image' => $product->image,
+        'user_id' => $product->user_id,
+        'category_id' => $product->category_id,
+        'color' => json_decode($product->color),
+        'size' => json_decode($product->size),
+        
+    ]
         ]);
     }
 
@@ -118,6 +143,7 @@ class ProductController extends Controller
             'price' => 'sometimes|numeric|min:0',
             'stock' => 'sometimes|integer|min:0',
             'image' => 'sometimes|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'rating' => 'sometimes|numeric|min:0|max:5',
         ]);
 
         // Handle image if uploaded
@@ -131,7 +157,7 @@ class ProductController extends Controller
         }
 
         // Update only fields that are actually in the request
-        $fieldsToUpdate = $request->only(['name', 'description', 'price', 'stock']);
+        $fieldsToUpdate = $request->only(['name', 'description', 'price', 'stock','rating']);
         $product->update($fieldsToUpdate);
 
         return response()->json([
@@ -222,5 +248,44 @@ public function filter(Request $request)
         'products' => $products,
     ]);
 }
+
+public function addReview(Request $request)
+{
+    $request->validate([
+        'product_id' => 'required|exists:products,id',
+        //'rating' => 'required|numeric|min:1|max:5',
+        'comment' => 'nullable|string',
+    ]);
+
+    $product = Product::findOrFail($request->product_id);
+
+    // Récupérer les reviews existants (JSON -> array)
+    $existingReviews = json_decode($product->reviews, true) ?? [];
+
+    // Vérifier si l'utilisateur a déjà mis un avis
+    foreach ($existingReviews as $review) {
+        if ($review['user_id'] == auth()->id()) {
+            return response()->json(['message' => 'Vous avez déjà laissé un avis.'], 403);
+        }
+    }
+
+    // Ajouter le nouveau review
+    $newReview = [
+        'user_id' => auth()->id(),
+        //'rating' => $request->rating,
+        'comment' => $request->comment,
+        
+    ];
+
+    $existingReviews[] = $newReview;
+
+    // Sauvegarder
+    $product->reviews = json_encode($existingReviews);
+
+    $product->save();
+
+    return response()->json(['message' => 'Avis ajouté', 'reviews' => $existingReviews]);
+}
+
 
 }

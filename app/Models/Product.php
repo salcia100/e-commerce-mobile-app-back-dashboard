@@ -8,8 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     use HasFactory;
-    protected $fillable = ['name',  'description','price', 'stock','image','user_id','category_id','color','rating'];
+    protected $fillable = ['name',  'description','price', 'stock','image','user_id','category_id','color','rating','size'];
 
+    protected $casts = [
+        'size' => 'array',
+        'rating' => 'float',
+    ];
     public function user()
     {
         return $this->belongsTo(User::class);

@@ -43,6 +43,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/product/showall', [ProductController::class, 'index']);
     Route::get('/product/show/{id}', [ProductController::class, 'show']);
     Route::get('/product/search', [ProductController::class, 'search']);
+    Route::post('/product/review', [ProductController::class, 'addReview']);
 
     //filter
     Route::post('/products/filter', [ProductController::class, 'filter']);
