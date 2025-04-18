@@ -20,27 +20,27 @@ class OrderController extends Controller
     public function checkout(Request $request)
     {
 
-        // ✅ 1. Vérifier si l'utilisateur est connecté
+        // Vérifier si l'utilisateur est connecté
         $user = Auth::user();
         if (!$user) {
             return response()->json(['error' => 'Utilisateur non authentifié'], 401);
         }
 
-        // ✅ 2. Valider les entrées (l'adresse est requise)
+        // Valider les entrées (l'adresse est requise)
         $request->validate([
             'shipping_address' => 'required',
             'name' => 'required',
             'phone' => 'required',
         ]);
 
-        // ✅ 2. Get the user's cart items
+        // Get the user's cart items
         $cartItems = Cart::where('user_id', $user->id)->get();
 
         if ($cartItems->isEmpty()) {
             return response()->json(['error' => 'cart is Empty'], 400);
         }
 
-        // ✅ 3. Calculate total price
+        // Calculate total price
         $totalPrice = 0;
         $totalQuantity = 0;
         $lineItems = [];
@@ -49,10 +49,10 @@ class OrderController extends Controller
         foreach ($cartItems as $cartItem) {
             $product = \App\Models\Product::find($cartItem->product_id);
 
-            // ✅ Add to total price
+            //Add to total price
             $totalPrice += $product->price * $cartItem->quantity;
 
-            // ✅ Add to total quantity
+            //Add to total quantity
             $totalQuantity += $cartItem->quantity;
 
             // Prepare items for Stripe checkout
@@ -76,7 +76,7 @@ class OrderController extends Controller
         }
 
 
-        // ✅ 4. Create the order (status: pending)
+        //Create the order (status: pending)
         $order = Order::create([
             'user_id' => $user->id,
             'total_price' => $totalPrice,
@@ -88,7 +88,7 @@ class OrderController extends Controller
 
         ]);
 
-        // ✅ 5. Store order items
+        // Store order items
         foreach ($orderItems as $item) {
             OrderItem::create([
                 'order_id' => $order->id,
@@ -99,12 +99,12 @@ class OrderController extends Controller
         }
 
 
-        // ✅ 6. Clear the user's cart after order is created
+        // Clear the user's cart after order is created
         Cart::where('user_id', $user->id)->delete();
 
 
 
-        // ✅ 7. Redirect user to Stripe Checkout
+        // Redirect user to Stripe Checkout
         Stripe::setApiKey(env('STRIPE_SECRET'));
 
         $session = Session::create([
@@ -115,7 +115,7 @@ class OrderController extends Controller
             'cancel_url' => url('/api/checkout-failed'),
         ]);
 
-        return response()->json(['url' => $session->url]);
+        return response()->json(['url' => $session->url,'order_id' => $order->id], 200);
     }
 
     public function paymentSuccess(Request $request)

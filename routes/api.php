@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\LikedProductController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\PaymeePaymentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AvatarController;
@@ -79,13 +80,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::delete('/product/delete/{id}', [ProductController::class, 'destroy']);
     Route::get('/VendorProducts', [ProductController::class, 'getproductByVendor']);
     Route::get('/vendorOrders', [OrderController::class, 'getVendorOrders']);
-
-
-
-
-
-
-
 
 
     //admin
