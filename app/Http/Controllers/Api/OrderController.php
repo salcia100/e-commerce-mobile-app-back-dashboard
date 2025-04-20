@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use Srmklive\PayPal\Services\PayPal as PayPalClient;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
@@ -173,7 +174,7 @@ class OrderController extends Controller
     public function getOrderById($id)
     {
         // pour trouver la commande par son ID
-        $order = Order::with('orderItem.product') // Charger aussi les éléments de la commande
+        $order = Order::with('orderItem.product') // Charger les éléments de la commande
             ->find($id);
 
         // Vérifier si la commande existe
@@ -207,5 +208,6 @@ class OrderController extends Controller
 
     return response()->json($orders);
 }
+
 
 }

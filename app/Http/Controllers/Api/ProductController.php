@@ -193,13 +193,13 @@ class ProductController extends Controller
 
         $product->delete();                                      // Supprimer le produit
 
-        return response()->json(['message' => 'Produit supprimé avec succès']);            // Retourner une réponse
+        return response()->json(['message' => 'Produit supprimé avec succès']);        
     }
 
 
 public function filter(Request $request)
 {
-    $query = Product::query(); // Commence avec une requête de base sur la table Product
+    $query = Product::query(); 
 
     // Filtrer par prix (min et max)
     if ($request->has('min_price') && $request->has('max_price')) {
@@ -230,7 +230,6 @@ public function filter(Request $request)
 
     // Filtrer par discount
     if ($request->has('discounts') && is_array($request->discounts) && count($request->discounts) > 0) {
-        // Assure-toi que 'discounts' est un tableau
         $discounts = $request->discounts;
         if (is_array($discounts)) {
             $query->whereIn('discount', $discounts);
@@ -239,7 +238,7 @@ public function filter(Request $request)
         }
     }
 
-    // Exécuter la requête et récupérer les produits filtrés
+    // récupérer les produits filtrés
     $products = $query->get();
 
     // Retourner les résultats sous forme de réponse JSON
@@ -286,6 +285,5 @@ public function addReview(Request $request)
 
     return response()->json(['message' => 'Avis ajouté', 'reviews' => $existingReviews]);
 }
-
 
 }
