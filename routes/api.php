@@ -39,13 +39,16 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     // liste des produits de category Accessible par tous
     Route::get('/categories/{id}/products', [CategoryController::class, 'productsByCategory']);
     Route::get('/categories/show', [CategoryController::class, 'index']);
+    Route::get('/categories/mainCategories/show', [CategoryController::class, 'mainCategories']);
+    Route::get('/categories/{id}/subCategories/show', [CategoryController::class, 'subCategoriesParCategorie']);
+
 
     //product
     Route::get('/product/showall', [ProductController::class, 'index']);
     Route::get('/product/show/{id}', [ProductController::class, 'show']);
     Route::get('/product/search', [ProductController::class, 'search']);
     Route::post('/product/review', [ProductController::class, 'addReview']);
-   
+
 
     //filter
     Route::post('/products/filter', [ProductController::class, 'filter']);
