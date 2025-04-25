@@ -24,6 +24,23 @@ use App\Http\Controllers\Api\AvatarController;
 */
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/auth/register', [AuthController::class, 'register']);
+//product(for everyone)
+Route::get('/product/showall', [ProductController::class, 'index']);
+Route::get('/product/search', [ProductController::class, 'search']);
+
+//category(for everyone)
+Route::get('/categories/mainCategories/show', [CategoryController::class, 'mainCategories']);
+Route::get('/categories/{id}/subCategories/show', [CategoryController::class, 'subCategoriesParCategorie']);
+Route::get('/categories/{id}/products', [CategoryController::class, 'productsByCategory']);
+
+//profile
+Route::get('auth/profile', [AuthController::class, 'profile']);
+
+//cart
+Route::post('/cart/add', [CartController::class, 'addToCart']);
+Route::get('/cart', [CartController::class, 'getCart']);
+
+
 
 
 
@@ -31,22 +48,17 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
-    Route::get('auth/profile', [AuthController::class, 'profile']);
     Route::get('/avatars', [AvatarController::class, 'index']);  // Afficher tous les avatars
     Route::put('auth/profile/update', [AuthController::class, 'updateAvatar']);
 
 
     // liste des produits de category Accessible par tous
-    Route::get('/categories/{id}/products', [CategoryController::class, 'productsByCategory']);
+    //Route::get('/categories/{id}/products', [CategoryController::class, 'productsByCategory']);
     Route::get('/categories/show', [CategoryController::class, 'index']);
-    Route::get('/categories/mainCategories/show', [CategoryController::class, 'mainCategories']);
-    Route::get('/categories/{id}/subCategories/show', [CategoryController::class, 'subCategoriesParCategorie']);
 
 
     //product
-    Route::get('/product/showall', [ProductController::class, 'index']);
     Route::get('/product/show/{id}', [ProductController::class, 'show']);
-    Route::get('/product/search', [ProductController::class, 'search']);
     Route::post('/product/review', [ProductController::class, 'addReview']);
 
 
@@ -55,8 +67,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
 
     //cart
-    Route::post('/cart/add', [CartController::class, 'addToCart']);
-    Route::get('/cart', [CartController::class, 'getCart']);
     Route::put('/cart/update/{id}', [CartController::class, 'updateCart']);
     Route::delete('/cart/remove/{id}', [CartController::class, 'removeFromCart']);
     Route::get('/cart/{id}', [CartController::class, 'getOneCartItem']);
