@@ -18,17 +18,7 @@ class ProductController extends Controller
         return Product::all();
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)                        //ajouter produit
     {
         $request->validate([
@@ -72,7 +62,7 @@ class ProductController extends Controller
             'size' => json_encode($request->input('size')),
             'rating' => $request->input('rating', 0),
 
-            
+
         ]);
 
         return response()->json([
@@ -88,7 +78,7 @@ class ProductController extends Controller
         'category_id' => $product->category_id,
         'color' => json_decode($product->color),
         'size' => json_decode($product->size),
-        
+
     ]
         ]);
     }
@@ -193,13 +183,13 @@ class ProductController extends Controller
 
         $product->delete();                                      // Supprimer le produit
 
-        return response()->json(['message' => 'Produit supprimé avec succès']);        
+        return response()->json(['message' => 'Produit supprimé avec succès']);
     }
 
 
 public function filter(Request $request)
 {
-    $query = Product::query(); 
+    $query = Product::query();
 
     // Filtrer par prix (min et max)
     if ($request->has('min_price') && $request->has('max_price')) {
@@ -273,7 +263,7 @@ public function addReview(Request $request)
         'user_id' => auth()->id(),
         //'rating' => $request->rating,
         'comment' => $request->comment,
-        
+
     ];
 
     $existingReviews[] = $newReview;
