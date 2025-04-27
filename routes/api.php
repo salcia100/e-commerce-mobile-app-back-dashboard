@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\PaymeePaymentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AvatarController;
+use App\Http\Controllers\Api\CustomOrderController;
 
 
 /*
@@ -33,13 +34,6 @@ Route::get('/categories/mainCategories/show', [CategoryController::class, 'mainC
 Route::get('/categories/{id}/subCategories/show', [CategoryController::class, 'subCategoriesParCategorie']);
 Route::get('/categories/{id}/products', [CategoryController::class, 'productsByCategory']);
 
-//profile
-Route::get('auth/profile', [AuthController::class, 'profile']);
-
-//cart
-Route::post('/cart/add', [CartController::class, 'addToCart']);
-Route::get('/cart', [CartController::class, 'getCart']);
-
 
 
 
@@ -50,6 +44,13 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     });
     Route::get('/avatars', [AvatarController::class, 'index']);  // Afficher tous les avatars
     Route::put('auth/profile/update', [AuthController::class, 'updateAvatar']);
+
+    //profile
+    Route::get('auth/profile', [AuthController::class, 'profile']);
+
+    //cart
+    Route::post('/cart/add', [CartController::class, 'addToCart']);
+    Route::get('/cart', [CartController::class, 'getCart']);
 
 
     // liste des produits de category Accessible par tous
@@ -94,6 +95,16 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::delete('/product/delete/{id}', [ProductController::class, 'destroy']);
     Route::get('/VendorProducts', [ProductController::class, 'getproductByVendor']);
     Route::get('/vendorOrders', [OrderController::class, 'getVendorOrders']);
+
+    //CustomOrder
+    Route::get('/custom-orders/available', [CustomOrderController::class, 'availableCustomOrders']);
+    Route::post('/custom-orders/add', [CustomOrderController::class, 'store']);
+    Route::post('/custom-orders/{id}/accept-order', [CustomOrderController::class, 'acceptOrder']);
+    Route::post('/custom-orders/{id}/confirm-vendor', [CustomOrderController::class, 'confirmVendor']);
+    Route::post('/custom-orders/{id}/cancel-vendor', [CustomOrderController::class, 'cancelVendor']);
+    Route::get('/custom-orders/my-custom-orders', [CustomOrderController::class, 'myCustomOrdersAsClient']);
+    Route::get('/custom-orders/my-custom-sales', [CustomOrderController::class, 'myAcceptedCustomOrdersAsVendor']);
+
 
 
     //admin

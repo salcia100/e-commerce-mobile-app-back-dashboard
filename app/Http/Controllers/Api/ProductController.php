@@ -28,7 +28,6 @@ class ProductController extends Controller
             'price' => 'required|numeric',
             'stock' => 'required|integer',
             'image' => 'required|max:2048', // Accepte soit une URL, soit un fichier
-            //'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
             'category_id'=>'sometimes|integer|min:0',
            'color' => 'nullable|array',
            'color.*' => 'string',
