@@ -13,7 +13,9 @@ class CustomOrderController extends Controller
     //Voir toutes les commandes "waiting_for_vendor" pour les vendeurs
     public function AvailableCustomOrders()
     {
-        $orders = CustomOrder::where('status', 'waiting_for_vendor')->get();
+        $orders = CustomOrder::with('client.avatar')->where('status', 'waiting_for_vendor')
+        ->with('client') 
+        ->get();
 
         return response()->json(['CustomOrders' => $orders]);
     }
