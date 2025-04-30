@@ -14,6 +14,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'image' => 'required|max:2048',
+            'parent_id' => 'nullable|exists:categories,id', // Vérifie si le parent_id existe dans la table categories
         ]);
         // Gestion de l'image
         if ($request->hasFile('image')) {
@@ -25,6 +26,7 @@ class CategoryController extends Controller
         // Création de la catégorie
         $category = Category::create([
             'name' => $validated['name'],
+            'parent_id' => $validated['parent_id'],
             'image' => "http://127.0.0.1:8000" . $imageUrl,  // convertir path de storage local ->url
         ]);
         // Retourner la catégorie créée
