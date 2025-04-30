@@ -26,4 +26,8 @@ class CustomOrder extends Model
     {
         return $this->belongsTo(User::class, 'accepted_by_vendor_id');
     }
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

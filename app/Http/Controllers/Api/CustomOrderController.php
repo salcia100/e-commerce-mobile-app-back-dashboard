@@ -14,7 +14,7 @@ class CustomOrderController extends Controller
     public function AvailableCustomOrders()
     {
         $orders = CustomOrder::with('client.avatar')->where('status', 'waiting_for_vendor')
-        ->with('client') 
+        ->with('client')
         ->get();
 
         return response()->json(['CustomOrders' => $orders]);
@@ -88,7 +88,7 @@ class CustomOrderController extends Controller
             return response()->json(['message' => 'Aucun vendeur à confirmer.'], 400);
         }
 
-        $order->status = 'confirmed_by_client';
+        $order->status = 'confirmed';
         $order->save();
 
         return response()->json(['message' => 'Vendeur confirmé. Commande acceptée.', 'order' => $order]);
@@ -102,6 +102,11 @@ class CustomOrderController extends Controller
 
         if ($order->client_id != Auth::id()) {
             return response()->json(['message' => 'Non autorisé.'], 403);
+        }
+        if (is_null($order->accepted_by_vendor_id)) {
+            // Si aucun vendeur n'a été accepté, supprimer complètement la commande
+            $order->delete();
+            return response()->json(['message' => 'Commande supprimée car aucun vendeur n’était assigné.']);
         }
 
         $order->accepted_by_vendor_id = null;
@@ -120,9 +125,12 @@ class CustomOrderController extends Controller
 
         $orders = CustomOrder::where('client_id', $user->id)
             ->orderBy('created_at', 'desc')
+            ->with('client')
+            ->with('client.avatar')
+            ->with('acceptedVendor')
             ->get();
 
-        return response()->json(['orders' => $orders]);
+        return response()->json(['MycustomOrders' => $orders]);
     }
 
 
@@ -134,8 +142,11 @@ class CustomOrderController extends Controller
 
         $orders = CustomOrder::where('accepted_by_vendor_id', $user->id)
             ->orderBy('updated_at', 'desc')
+            ->with('client')
+            ->with('client.avatar')
+            ->with('category')
             ->get();
 
-        return response()->json(['orders' => $orders]);
+        return response()->json(['MySales' => $orders]);
     }
 }
