@@ -66,6 +66,8 @@ class AuthController extends Controller
                 "name" => "required",
                 "email" => "required|email|unique:users,email",
                 "password" => "required|confirmed",
+                "password_confirmation" => "required|same:password",
+                "avatar_id" => "nullable|exists:avatars,id",
 
                 //"role" => "required|in:client,vendor,admin",  // Validation du rôle             //########
             ]);
@@ -120,5 +122,18 @@ class AuthController extends Controller
             'message' => 'Avatar updated successfully.',
             'user' => $user,
         ]);
+    }
+
+
+    public function deleteUser($id)
+    {
+        try {$user = User::findOrFail($id);
+        $user->delete();
+        return response()->json(['message' => 'Utilisateur supprimé avec succès.']);}
+        catch (\Throwable $th) {
+            return response()->json([
+                "status" => false,
+                "message" => $th->getMessage(),
+            ], 500, );}
     }
 }

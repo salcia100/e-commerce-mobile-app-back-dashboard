@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CartController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Api\CustomOrderController;
 */
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/auth/register', [AuthController::class, 'register']);
+Route::delete('/users/delete/{id}', [AuthController::class, 'deleteUser']);
 //product(for everyone)
 Route::get('/product/showall', [ProductController::class, 'index']);
 Route::get('/product/search', [ProductController::class, 'search']);
@@ -107,9 +109,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
 
 
-    //admin
 
-    //category
+
     Route::post('/categories/add', [CategoryController::class, 'store']);
     Route::put('/categorie/update/{id}', [CategoryController::class, 'update']);
     Route::delete('/categories/delete/{id}', [CategoryController::class, 'destroy']);
@@ -119,4 +120,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
 
 });
+
+//admin
 

@@ -127,41 +127,42 @@
     <div>
       <h2>🛍 Admin</h2>
       <a href="#dashboard">🏠 Dashboard</a>
-      <a href="#utilisateurs">👤 Utilisateurs</a>
-      <a href="#produits">📦 Produits</a>
-      <a href="#commandes">🧾 Commandes</a>
-      <a href="#commentaires">💬 Commentaires</a>
+      <a href="#utilisateurs">👤 Users</a>
+      <a href="#produits">📦 Products</a>
+      <a href="#commandes">🧾 Orders</a>
+      <a href="#categories">🛍️ Categories</a>
+      <a href="#commentaires">💬 comments</a>
       <a href="#messages">📨 Messages</a>
-      <a href="#parametres">⚙️ Paramètres</a>
+      <a href="#parametres">⚙️ Setting</a>
     </div>
     <div>
-      <a href="#">🚪 Déconnexion</a>
+      <a href="#">🚪 Log out</a>
     </div>
   </aside>
 
   <main class="main">
     <div class="main-header">
-      <h1>📊 Tableau de bord Admin</h1>
-      <input type="search" placeholder="🔍 Recherche...">
+      <h1>📊 Admin Dashboard</h1>
+      <input type="search" placeholder="🔍 research...">
     </div>
 
     <!-- Sections -->
     <div id="dashboard" class="content-section active-section">
       <div class="cards">
         <div class="card">
-          <h3>Utilisateurs</h3>
-          <p>1,204</p>
+          <h3>Users</h3>
+          <p>{{$userCount}}</p>
         </div>
         <div class="card">
-          <h3>Commandes</h3>
+          <h3>Orders</h3>
           <p>3,200</p>
         </div>
         <div class="card">
-          <h3>Produits</h3>
+          <h3>Products</h3>
           <p>540</p>
         </div>
         <div class="card">
-          <h3>Ventes totales</h3>
+          <h3>Total sales</h3>
           <p>$45,700</p>
         </div>
       </div>
@@ -169,8 +170,7 @@
     </div>
 
     <div id="utilisateurs" class="content-section">
-      <h2>👤 Liste des utilisateurs</h2>
-      <p>Contenu des utilisateurs ici...</p>
+      @include('dashboard.users', ['users' => $users])
     </div>
 
     <div id="produits" class="content-section">

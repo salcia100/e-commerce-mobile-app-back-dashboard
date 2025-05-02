@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\AdminController;
 
 
 /*
@@ -15,6 +15,6 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
+Route::get('/',[AdminController::class, 'index'])->name('admin.dashboard'); /*function () {
     return view('dashboard.admin');
-});
+}*/
