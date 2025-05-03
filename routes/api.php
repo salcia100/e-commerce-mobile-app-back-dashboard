@@ -122,4 +122,5 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 });
 
 //admin
-
+Route::post('/admin/product/{id}/approve', [ProductController::class, 'approveProduct']);
+Route::post('/admin/product/{id}/reject', [ProductController::class, 'rejectProduct']);

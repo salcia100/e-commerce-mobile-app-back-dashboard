@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     use HasFactory;
-    protected $fillable = ['name',  'description','price', 'stock','image','user_id','category_id','color','rating','size'];
+    protected $fillable = ['name',  'description','price', 'stock','image','user_id','category_id','color','rating','size','reviews'];
 
     protected $casts = [
         'size' => 'array',

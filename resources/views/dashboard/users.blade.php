@@ -1,7 +1,5 @@
 <!-- Include Bootstrap CSS (in the <head>) -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-
+@push('styles')
     <style>
         .avatar-option input:checked + img {
           border-color: #0d6efd; /* bleu bootstrap */
@@ -20,7 +18,7 @@
           transform: scale(1.05);
         }
     </style>
-
+@endpush
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>👤 List of users</h2>
     <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addUserModal">Add user</button> <!-- add user modal -->
@@ -76,6 +74,8 @@
       </div>
     </div>
 </div>
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- script to open delete user modal -->
 <script>
@@ -212,8 +212,8 @@
     });
   </script>
 
+@endpush
 
 <!-- Include Bootstrap JS (before closing </body> tag) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 
 

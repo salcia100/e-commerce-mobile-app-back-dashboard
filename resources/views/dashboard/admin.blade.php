@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard - E-commerce</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
+
     * {
       margin: 0;
       padding: 0;
@@ -121,6 +124,8 @@
       display: block;
     }
   </style>
+
+  @stack('styles')
 </head>
 <body>
   <aside class="sidebar">
@@ -159,7 +164,7 @@
         </div>
         <div class="card">
           <h3>Products</h3>
-          <p>540</p>
+          <p>{{$productCount}}</p>
         </div>
         <div class="card">
           <h3>Total sales</h3>
@@ -174,13 +179,17 @@
     </div>
 
     <div id="produits" class="content-section">
-      <h2>📦 Produits</h2>
-      <p>Gestion des produits ici...</p>
+        @include('dashboard.products', ['products' => $products])
     </div>
 
     <div id="commandes" class="content-section">
       <h2>🧾 Commandes</h2>
       <p>Historique des commandes ici...</p>
+    </div>
+
+    <div id="categories" class="content-section">
+        <h2>🛍️ Catégories</h2>
+        <p>Gestion des catégories ici...</p>
     </div>
 
     <div id="commentaires" class="content-section">
@@ -247,6 +256,8 @@
         document.getElementById(id).classList.add("active-section");
       });
     });
+
   </script>
+    @stack('scripts')
 </body>
 </html>
