@@ -1,24 +1,4 @@
 
-@push('styles')
-    <style>
-        .avatar-option input:checked + img {
-          border-color: #0d6efd; /* bleu bootstrap */
-          box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.5);
-        }
-
-        .avatar-img {
-          width: 60px;
-          height: 60px;
-          cursor: pointer;
-          object-fit: cover;
-          transition: 0.3s;
-        }
-
-        .avatar-img:hover {
-          transform: scale(1.05);
-        }
-    </style>
-@endpush
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>📦 Products</h2>
 </div>
@@ -51,7 +31,7 @@
                 <img src="{{ $product->image ?? asset('storage/avatars/profile.jpg') }}"  alt="Avatar" width="75" height="80" style="border-radius: 1%;">
             </td>
             <td>{{ $product->price }}</td>
-            <td>{{ $product->category->name }}</td>
+            <td>{{ optional($product->category)->name ?? 'N/A' }}</td>
             <td>{{ $product->stock }}</td>
             <td>{{ $product->rating }}</td>
             <td>{{ $color = is_array($product->color) ? $product->color[0] : trim($product->color, '[]"')}}

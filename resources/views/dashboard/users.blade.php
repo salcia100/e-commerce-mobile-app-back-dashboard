@@ -97,11 +97,11 @@
       }
     })
     .then(response => {
-      if (!response.ok) throw new Error('Erreur de suppression');
+      if (!response.ok) throw new Error('suppression error');
       return response.json();
     })
     .then(data => {
-      alert('Utilisateur supprimé avec succès');
+      alert('user successfully deleted');
       location.reload();
     })
     .catch(error => {

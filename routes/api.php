@@ -111,9 +111,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
 
 
-    Route::post('/categories/add', [CategoryController::class, 'store']);
-    Route::put('/categorie/update/{id}', [CategoryController::class, 'update']);
-    Route::delete('/categories/delete/{id}', [CategoryController::class, 'destroy']);
+    
 
     Route::post('/avatars/add', [AvatarController::class, 'store']);  // Ajouter un avatar
     Route::delete('/avatars/{id}', [AvatarController::class, 'destroy']);  // Supprimer un avatar
@@ -124,3 +122,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 //admin
 Route::post('/admin/product/{id}/approve', [ProductController::class, 'approveProduct']);
 Route::post('/admin/product/{id}/reject', [ProductController::class, 'rejectProduct']);
+Route::post('/categories/add', [CategoryController::class, 'store']);
+Route::post('/categories/update/{id}', [CategoryController::class, 'update']);
+Route::delete('/categories/delete/{id}', [CategoryController::class, 'destroy']);

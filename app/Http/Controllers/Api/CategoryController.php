@@ -68,7 +68,7 @@ class CategoryController extends Controller
     {
         $category = Category::find($id);
         if (!$category) {
-            return response()->json(['message' => 'Catégorie non trouvée 🧐'], 404);
+            return response()->json(['message' => 'Catégorie non trouvée '], 404);
         }
         $sousCategories = $category->children;
         return response()->json([
@@ -108,26 +108,18 @@ class CategoryController extends Controller
         // Mise à jour finale
         $category->update($fieldsToUpdate);
         return response()->json([
-            'message' => 'Catégorie mise à jour avec succès 🎉',
+            'message' => 'Category successfully updated',
             'category' => $category
         ]);
     }
-
     public function destroy($id)
     {
-        // Trouver la catégorie
-        $category = Category::find($id);
-        if (!$category) {
-            return response()->json(['message' => 'Catégorie non trouvée 🧐'], 404);
-        }
-        // Supprimer l’image si elle existe
-        if ($category->image && Storage::exists(str_replace('http://127.0.0.1:8000/storage/', '', $category->image))) {
-            Storage::delete(str_replace('http://127.0.0.1:8000/storage/', '', $category->image));
-        }
-        // Supprimer la catégorie
+        $category = Category::findOrFail($id);
         $category->delete();
-        return response()->json(['message' => 'Catégorie supprimée avec succès ✅']);
+    
+        return response()->json(['message' => 'Category deleted successfully'], 200);
     }
+
 
 
     //liste des produits pour chaque categorie
@@ -136,7 +128,7 @@ class CategoryController extends Controller
         $category = Category::find($id);
 
         if (!$category) {
-            return response()->json(['message' => 'Catégorie non trouvée 🧐'], 404);
+            return response()->json(['message' => 'Catégorie non trouvée '], 404);
         }
         // Get products directly linked to this category
         $products = $category->products;

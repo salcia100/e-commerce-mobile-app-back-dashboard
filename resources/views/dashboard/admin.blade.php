@@ -188,8 +188,7 @@
     </div>
 
     <div id="categories" class="content-section">
-        <h2>🛍️ Catégories</h2>
-        <p>Gestion des catégories ici...</p>
+         @include('dashboard.category', ['categories' => $categories])
     </div>
 
     <div id="commentaires" class="content-section">
@@ -214,10 +213,10 @@
     new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        labels: ['users','orders','products','sales'],
         datasets: [{
-          label: 'Gains ($)',
-          data: [5000, 7000, 6000, 8000, 7500, 9000],
+          label: 'Statistic',
+          data: [{{$userCount}}, 300, {{$productCount}}, 500],
           backgroundColor: '#1d3557',
           borderRadius: 8
         }]

@@ -19,6 +19,7 @@ class AdminController extends Controller
         $productCount = $products->count();
         $categories = Category::all();
 
+
         return view('dashboard.admin', compact('users', 'userCount', 'avatars', 'products', 'productCount','categories'));
     }
 
