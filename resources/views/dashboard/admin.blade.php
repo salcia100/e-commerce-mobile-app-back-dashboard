@@ -123,6 +123,40 @@
     .active-section {
       display: block;
     }
+    .circular-wrapper {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    }
+
+    .circular-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1rem;
+    width: 160px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    text-align: center;
+    }
+
+    .circular-progress {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: conic-gradient(#bb92a7 calc(var(--percentage) * 1%), #e0e0e0 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px auto;
+    }
+
+    .circular-progress span {
+    position: absolute;
+    font-weight: bold;
+    font-size: 1rem;
+    }
+
+
   </style>
 
   @stack('styles')
@@ -160,7 +194,7 @@
         </div>
         <div class="card">
           <h3>Orders</h3>
-          <p>3,200</p>
+          <p>{{$orderCount}}</p>
         </div>
         <div class="card">
           <h3>Products</h3>
@@ -168,10 +202,37 @@
         </div>
         <div class="card">
           <h3>Total sales</h3>
-          <p>$45,700</p>
+          @php
+            $totalSales = 0;
+            foreach ($orders as $order) {
+                $totalSales += $order->total_price;
+            }
+          @endphp
+          <p>${{$totalSales}}</p>
         </div>
       </div>
       <canvas id="earningChart" height="100"></canvas>
+      <div class="card mt-4 p-4" style="width: 980px; margin: auto;">
+        <h3 class="text-muted mb-4">🏆 Top 5 Vendeurs</h3>
+        <div class="circular-wrapper">
+          @php
+            $maxRevenue = max($topSellers->pluck('total_revenue')->toArray());
+          @endphp
+          @foreach ($topSellers as $seller)
+            @php
+              $percentage = $maxRevenue ? ($seller->total_revenue / $maxRevenue) * 100 : 0;
+            @endphp
+            <div class="circular-card">
+              <div class="circular-progress" style="--percentage: {{ number_format($percentage, 0) }}">
+                <span>{{ number_format($percentage, 0) }}%</span>
+              </div>
+              <div><strong>{{ $seller->name ?? 'N/A' }}</strong></div>
+              <small>${{ number_format($seller->total_revenue, 2) }}</small>
+            </div>
+          @endforeach
+        </div>
+      </div>
+
     </div>
 
     <div id="utilisateurs" class="content-section">
@@ -183,12 +244,11 @@
     </div>
 
     <div id="commandes" class="content-section">
-      <h2>🧾 Commandes</h2>
-      <p>Historique des commandes ici...</p>
+      @include('dashboard.orders', ['orders' => $orders])
     </div>
 
     <div id="categories" class="content-section">
-         @include('dashboard.category', ['categories' => $categories])
+        @include('dashboard.category', ['categories' => $categories])
     </div>
 
     <div id="commentaires" class="content-section">
@@ -213,10 +273,10 @@
     new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: ['users','orders','products','sales'],
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
         datasets: [{
-          label: 'Statistic',
-          data: [{{$userCount}}, 300, {{$productCount}}, 500],
+          label: 'Gains ($)',
+          data: [5000, 7000, 6000, 8000, 7500, 9000],
           backgroundColor: '#1d3557',
           borderRadius: 8
         }]

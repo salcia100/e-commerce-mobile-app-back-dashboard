@@ -1,6 +1,6 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>🛍️ Catégories</h2>
-    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addCategoryModal">Add category</button> 
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addCategoryModal">Add category</button>
 </div>
 
 <div class="table-responsive">
@@ -12,13 +12,14 @@
            <th>Image</th>
             <th>Parent category</th>
           <th>Creation date</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         @foreach ($categories as $category)
         <tr>
-            <td>{{ $category->id }}</td>    
-            <td>{{ $category->name }}</td>  
+            <td>{{ $category->id }}</td>
+            <td>{{ $category->name }}</td>
             <td>
                 <img src="{{ $category->image ?? asset('storage/avatars/profile.jpg') }}"  alt="Avatar" width="75" height="80" style="border-radius: 1%;">
             </td>
@@ -26,10 +27,10 @@
 
             <td>{{ $category->created_at->format('d/m/Y') }}</td>
             <td>
-                
+
                 <button class="btn btn-primary btn-sm" onclick='openUpdateModal(@json($category))'>Update</button>
-                <button class="btn btn-danger btn-sm" onclick="openDeleteModal({{ $category->id }})">Delete</button> 
-                
+                <button class="btn btn-danger btn-sm" onclick="openDeleteModal({{ $category->id }})">Delete</button>
+
             </td>
           </tr>
         @endforeach
@@ -52,7 +53,7 @@
               <label for="name" class="form-label">Name</label>
               <input type="text" class="form-control" id="name" name="name" required>
             </div>
-  
+
             <div class="mb-3">
               <label for="parent_id" class="form-label">Main category</label>
               <select class="form-select" id="parent_id" name="parent_id">
@@ -62,12 +63,12 @@
                 @endforeach
               </select>
             </div>
-  
+
             <div class="mb-3">
               <label for="image" class="form-label">Image</label>
               <input class="form-control" type="file" id="image" name="image" accept="image/*">
             </div>
-  
+
             <button type="submit" class="btn btn-primary">Update</button>
           </form>
         </div>
@@ -81,20 +82,20 @@
       document.getElementById('parent_id').value = category.parent_id || '';
 
 
-  
+
       const modal = new bootstrap.Modal(document.getElementById('updateCategoryModal'));
       modal.show();
     }
-  
+
     document.getElementById('updateCategoryForm').addEventListener('submit', function(e) {
       e.preventDefault();
-  
+
       const form = e.target;
       const formData = new FormData(form);
       const categoryId = document.getElementById('category_id').value;
 
-      
-  
+
+
       fetch(`api/categories/update/${categoryId}`, {
         method: 'Post',
         headers: {
@@ -144,7 +145,7 @@
 
   @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-  
+
 <script>
     let categoryIdToDelete = null;
     function openDeleteModal(categoryId) {
@@ -177,7 +178,7 @@
   });
 </script>
 
-    
+
 @endpush
 
 
@@ -198,7 +199,7 @@
               <label for="name" class="form-label">Name</label>
               <input type="text" class="form-control" id="name" name="name" required>
             </div>
-  
+
             <div class="mb-3">
               <label for="parent_id" class="form-label">Main category</label>
               <select class="form-select" id="parent_id" name="parent_id">
@@ -208,12 +209,12 @@
                 @endforeach
               </select>
             </div>
-  
+
             <div class="mb-3">
               <label for="image" class="form-label">Image</label>
               <input class="form-control" type="file" id="image" name="image" accept="image/*">
             </div>
-  
+
             <button type="submit" class="btn btn-primary">Add</button>
           </form>
         </div>
@@ -223,10 +224,10 @@
   <script>
     document.getElementById('addCategoryForm').addEventListener('submit', function(e) {
       e.preventDefault();
-    
+
       const form = document.getElementById('addCategoryForm');
       const formData = new FormData(form);
-    
+
       fetch('api/categories/add', {
         method: 'POST',
         headers: {

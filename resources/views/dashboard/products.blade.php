@@ -19,6 +19,7 @@
             <th>vendor</th>
           <th>Creation date</th>
           <th>status</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
