@@ -169,6 +169,7 @@
       <a href="#utilisateurs">👤 Users</a>
       <a href="#produits">📦 Products</a>
       <a href="#commandes">🧾 Orders</a>
+      <a href="#commandes perso">📝 CustomOrders</a>
       <a href="#categories">🛍️ Categories</a>
       <a href="#commentaires">💬 comments</a>
       <a href="#messages">📨 Messages</a>
@@ -245,6 +246,10 @@
 
     <div id="commandes" class="content-section">
       @include('dashboard.orders', ['orders' => $orders])
+    </div>
+    <div id="commandes perso" class="content-section">
+      @include('dashboard.custom_orders', ['customOrders' => $customOrder])
+
     </div>
 
     <div id="categories" class="content-section">

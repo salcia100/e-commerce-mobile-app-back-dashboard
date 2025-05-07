@@ -30,4 +30,5 @@ class CustomOrder extends Model
     {
         return $this->belongsTo(Category::class);
     }
+    
 }

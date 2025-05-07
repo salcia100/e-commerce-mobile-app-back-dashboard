@@ -20,8 +20,8 @@
                 <th>Client Name</th>
                 <th>Phone</th>
                 <th>Total Quantity</th>
-                <th>Total Price(€)</th>
-                <th>Statut</th>
+                <th>Total Price($)</th>
+                <th>Status</th>
                 <th>Date</th>
                 <th>Actions</th>
               </tr>

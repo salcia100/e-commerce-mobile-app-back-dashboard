@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\CustomOrder;
 use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
@@ -23,6 +24,7 @@ class AdminController extends Controller
         $categories = Category::all();
         $orders = Order::all();
         $orderCount = $orders->count();
+        $customOrder = CustomOrder::all();
 
 
 
@@ -39,7 +41,7 @@ class AdminController extends Controller
 
 
 
-        return view('dashboard.admin', compact('users', 'userCount', 'avatars', 'products', 'productCount', 'categories', 'orders', 'orderCount', 'topSellers'));
+        return view('dashboard.admin', compact('users', 'userCount', 'avatars', 'products', 'productCount', 'categories', 'orders', 'orderCount', 'topSellers', 'customOrder'));
     }
 
 }
