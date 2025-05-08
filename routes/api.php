@@ -36,7 +36,8 @@ Route::get('/categories/mainCategories/show', [CategoryController::class, 'mainC
 Route::get('/categories/{id}/subCategories/show', [CategoryController::class, 'subCategoriesParCategorie']);
 Route::get('/categories/{id}/products', [CategoryController::class, 'productsByCategory']);
 
-
+//filter
+Route::post('/products/filter', [ProductController::class, 'filter']);
 
 
 
@@ -49,6 +50,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
     //profile
     Route::get('auth/profile', [AuthController::class, 'profile']);
+    Route::post('auth/send-verification-request', [AuthController::class, 'sendVerificationRequest']);
+
 
     //cart
     Route::post('/cart/add', [CartController::class, 'addToCart']);
@@ -65,8 +68,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('/product/review', [ProductController::class, 'addReview']);
 
 
-    //filter
-    Route::post('/products/filter', [ProductController::class, 'filter']);
+
 
 
     //cart
@@ -111,10 +113,16 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
 
 
-    
+
 
     Route::post('/avatars/add', [AvatarController::class, 'store']);  // Ajouter un avatar
     Route::delete('/avatars/{id}', [AvatarController::class, 'destroy']);  // Supprimer un avatar
+
+
+
+    Route::get('/notifications', function (Request $request) {
+        return $request->user()->notifications()->latest()->get();
+    });
 
 
 });
@@ -125,3 +133,10 @@ Route::post('/admin/product/{id}/reject', [ProductController::class, 'rejectProd
 Route::post('/categories/add', [CategoryController::class, 'store']);
 Route::post('/categories/update/{id}', [CategoryController::class, 'update']);
 Route::delete('/categories/delete/{id}', [CategoryController::class, 'destroy']);
+
+
+// Route to verify seller
+Route::post('/verify-seller/{user}', [AuthController::class, 'verifySeller']);
+
+// Route to unverify seller
+Route::post('/unverify-seller/{user}', [AuthController::class, 'unverifySeller']);

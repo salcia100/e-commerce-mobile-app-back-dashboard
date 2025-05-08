@@ -8,6 +8,7 @@ use Hash;
 use Illuminate\Http\Request;
 use Validator;
 use App\Models\User;
+use App\Models\Notification;
 
 
 class AuthController extends Controller
@@ -128,13 +129,53 @@ class AuthController extends Controller
 
     public function deleteUser($id)
     {
-        try {$user = User::findOrFail($id);
-        $user->delete();
-        return response()->json(['message' => 'Utilisateur supprimé avec succès.']);}
-        catch (\Throwable $th) {
+        try {
+            $user = User::findOrFail($id);
+            $user->delete();
+            return response()->json(['message' => 'Utilisateur supprimé avec succès.']);
+        } catch (\Throwable $th) {
             return response()->json([
                 "status" => false,
                 "message" => $th->getMessage(),
-            ], 500, );}
+            ], 500, );
+        }
+    }
+
+
+    /*** */
+    public function sendVerificationRequest(Request $request)
+    {
+        $user = Auth::user();
+
+        // Enregistrer la demande dans la table users
+        $user->verification_request_date = now(); // Date actuelle de la demande
+        $user->save();
+
+        return response()->json(['message' => 'Your request has been sent to the admin.']);
+    }
+    public function verifySeller(User $user)
+    {
+        $user->is_verified_seller = 1; // Set the seller to verified
+        $user->save();
+
+        Notification::create([
+            'user_id' => $user->id,
+            'title' => 'Account Verified',
+            'message' => 'Your seller account has been approved by the admin.',
+        ]);
+        return response()->json(['success' => true, 'message' => 'User verified successfully']);
+    }
+    public function unverifySeller(User $user)
+    {
+        // Laravel does User::find($id) automatically for you via Route Model Binding
+        $user->is_verified_seller = 0; // Set the seller to not verified
+        $user->save();
+
+        Notification::create([
+            'user_id' => $user->id,
+            'title' => 'Account Unverified',
+            'message' => 'Your seller status has been removed by the admin. Please contact support for more information.',
+        ]);
+        return response()->json(['success' => true, 'message' => 'User unverified successfully']);
     }
 }

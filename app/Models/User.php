@@ -46,6 +46,8 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'verification_request_date' => 'datetime',
+        'is_verified_seller' => 'boolean',
     ];
 
 
@@ -80,4 +82,9 @@ class User extends Authenticatable
         return $this->belongsTo(Avatar::class);
     }
 
+
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
+    }
 }

@@ -43,5 +43,5 @@ class AdminController extends Controller
 
         return view('dashboard.admin', compact('users', 'userCount', 'avatars', 'products', 'productCount', 'categories', 'orders', 'orderCount', 'topSellers', 'customOrder'));
     }
-
+    
 }

@@ -48,6 +48,8 @@
                     <th>Email</th>
                     <th>Avatar</th>
                     <th>Creation date</th>
+                    <th>Verification Request Date</th>
+                    <th>Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -63,13 +65,149 @@
                         </td>
                         <td>{{ $user->created_at->format('d/m/Y') }}</td>
                         <td>
-                            <button class="btn btn-danger btn-sm" onclick="openDeleteUserModal({{ $user->id }})">Delete</button>
+                            @if ($user->verification_request_date)
+                                {{ $user->verification_request_date->format('Y-m-d H:i:s') }}
+                            @else
+                                <span class="text-muted">Not Requested</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if ($user->verification_request_date && !$user->is_verified_seller)
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> Pending
+                                </span>
+                            @elseif ($user->is_verified_seller)
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle-fill"></i> Verified
+                                </span>
+                            @else
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-x-circle-fill"></i> Not Requested
+                                </span>
+                            @endif
+                        </td>
+
+                        <td>
+                            @if (!$user->is_verified_seller)
+                                <button class="btn btn-secondary btn-sm"
+                                    onclick="Enable({{ $user->id }})">Enable</button>
+                            @else
+                                <button class="btn btn-secondary btn-sm"
+                                    onclick="Disable({{ $user->id }})">Disable</button>
+                            @endif
+                            <button class="btn btn-info btn-sm toggle-Userdetails" data-id="{{ $user->id }}">View</button>
+                            <button class="btn btn-danger btn-sm"
+                                onclick="openDeleteUserModal({{ $user->id }})">Delete</button>
                         </td>
                     </tr>
+                    <!-- Hidden collapsible content in second row -->
+              <tr class="details-row" id="Userdetails-{{ $user->id }}" style="display: none;">
+                <td colspan="8">
+                  <div class="p-3 bg-light">
+                    <h6 class="text-start">details</h6>
+                    <table class="table table-sm table-striped table-bordered mt-2">
+                      <thead class="table-light">
+                        <tr>
+                          <th>total produts</th>
+                          <th>total sales</th>
+                          <th>income(€)</th>
+                          <th>completed orders</th>
+                          <th>Score</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                            <td>{{$user->products->count()}}</td>
+                            @php $totalSales = 0;
+                            foreach ($user->products as $product)
+                            $totalSales += $product->orderItems->count();
+                            @endphp
+                            <td>{{ $totalSales }}</td>
+                            @php $revenue = 0;
+                            foreach ($user->products as $product) {
+                                $revenue += $product->price * $product->orderItems->count();
+                            }
+                            @endphp
+                            <td>{{ $revenue }}</td>
+                            @php
+                            $completedOrders = 0;
+                            foreach ($user->products as $product) {
+                                foreach ($product->orderItems as $orderItem) {
+                                    if ($orderItem->order->status === 'COMPLETED') {
+                                        $completedOrders++;
+                                    }
+                                }
+                            }
+                            @endphp
+                            <td>{{ $completedOrders }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </td>
+              </tr>
                 @endforeach
             </tbody>
         </table>
     </div>
+    <script>
+        document.querySelectorAll('.toggle-Userdetails').forEach(button => {
+          button.addEventListener('click', () => {
+            const userId = button.getAttribute('data-id');
+            const detailsRow = document.getElementById('Userdetails-' + userId);
+
+            if (detailsRow.style.display === 'none') {
+              detailsRow.style.display = 'table-row';
+              button.textContent = 'hide';
+            } else {
+              detailsRow.style.display = 'none';
+              button.textContent = 'View';
+            }
+          });
+        });
+      </script>
+    <script>
+        function Enable(user) {
+            fetch(`/api/verify-seller/${user}`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload(); // Reload to update the status
+                })
+                .catch(error => {
+                    console.error(error);
+                    alert('Erreur: ' + error.message);
+                });
+        }
+
+        function Disable(user) {
+            fetch(`/api/unverify-seller/${user}`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload(); // Reload to update the status
+                })
+                .catch(error => {
+                    console.error(error);
+                    alert('Erreur: ' + error.message);
+                });
+        }
+    </script>
+
 
 
     <!-- Add User Modal -->
