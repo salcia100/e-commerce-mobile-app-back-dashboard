@@ -171,13 +171,9 @@
       <a href="#commandes">🧾 Orders</a>
       <a href="#commandes perso">📝 CustomOrders</a>
       <a href="#categories">🛍️ Categories</a>
-      <a href="#commentaires">💬 comments</a>
-      <a href="#messages">📨 Messages</a>
-      <a href="#parametres">⚙️ Setting</a>
+      <a href="#avatar">👩‍💼 Avatar</a>
     </div>
-    <div>
-      <a href="#">🚪 Log out</a>
-    </div>
+
   </aside>
 
   <main class="main">
@@ -256,20 +252,11 @@
         @include('dashboard.category', ['categories' => $categories])
     </div>
 
-    <div id="commentaires" class="content-section">
-      <h2>💬 Commentaires</h2>
-      <p>Liste des commentaires ici...</p>
+
+    <div id="avatar" class="content-section">
+      @include('dashboard.avatar', ['avatars' => $avatars])
     </div>
 
-    <div id="messages" class="content-section">
-      <h2>📨 Messages</h2>
-      <p>Messages des utilisateurs ici...</p>
-    </div>
-
-    <div id="parametres" class="content-section">
-      <h2>⚙️ Paramètres</h2>
-      <p>Réglages du compte ici...</p>
-    </div>
   </main>
 
   <script>

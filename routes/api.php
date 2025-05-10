@@ -39,6 +39,10 @@ Route::get('/categories/{id}/products', [CategoryController::class, 'productsByC
 //filter
 Route::post('/products/filter', [ProductController::class, 'filter']);
 
+Route::post('/avatars/add', [AvatarController::class, 'store']);  // Ajouter un avatar
+Route::delete('/avatars/{id}', [AvatarController::class, 'destroy']);  // Supprimer un avatar
+Route::post('/avatars/update/{id}', [AvatarController::class, 'update']);
+
 
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
@@ -46,7 +50,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         return $request->user();
     });
     Route::get('/avatars', [AvatarController::class, 'index']);  // Afficher tous les avatars
-    Route::put('auth/profile/update', [AuthController::class, 'updateAvatar']);
+    Route::post('auth/profile/update', [AuthController::class, 'updateAvatar']);
 
     //profile
     Route::get('auth/profile', [AuthController::class, 'profile']);
@@ -110,13 +114,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/custom-orders/my-custom-sales', [CustomOrderController::class, 'myAcceptedCustomOrdersAsVendor']);
 
 
-
-
-
-
-
-    Route::post('/avatars/add', [AvatarController::class, 'store']);  // Ajouter un avatar
-    Route::delete('/avatars/{id}', [AvatarController::class, 'destroy']);  // Supprimer un avatar
 
 
 
