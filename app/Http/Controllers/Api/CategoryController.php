@@ -116,7 +116,7 @@ class CategoryController extends Controller
     {
         $category = Category::findOrFail($id);
         $category->delete();
-    
+
         return response()->json(['message' => 'Category deleted successfully'], 200);
     }
 
@@ -130,12 +130,14 @@ class CategoryController extends Controller
         if (!$category) {
             return response()->json(['message' => 'Catégorie non trouvée '], 404);
         }
-        // Get products directly linked to this category
-        $products = $category->products;
+        // Get approved products in the current category
+        $products = $category->products()->where('status', 'approved')->get();
 
-        // Get products from subcategories
+
+        // Get approved products from subcategories
         foreach ($category->children as $child) {
-            $products = $products->merge($child->products);
+            $childProducts = $child->products()->where('status', 'approved')->get();
+            $products = $products->merge($childProducts);
         }
 
 

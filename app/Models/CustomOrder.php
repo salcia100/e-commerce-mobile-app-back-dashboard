@@ -14,6 +14,7 @@ class CustomOrder extends Model
         'budget',
         'status',
         'accepted_by_vendor_id',
+        'order_id'
     ];
 
     // Relations
@@ -30,5 +31,10 @@ class CustomOrder extends Model
     {
         return $this->belongsTo(Category::class);
     }
-    
+     public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
+
+
 }

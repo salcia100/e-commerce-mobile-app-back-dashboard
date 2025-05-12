@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Order;
 
 class CustomOrderController extends Controller
 {
@@ -29,19 +30,35 @@ class CustomOrderController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'budget' => 'required|numeric|min:0',
+            'quantity' => 'required|numeric|min:1',
             'category_id' => 'required|numeric|min:0',
             'image' => 'nullable|image|max:2048', // image optionnelle
             'material' => 'nullable|String', // material optionnelle
             'color' => 'nullable|String', // color optionnelle
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:255',
+            'shipping_address' => 'required|string|max:255',
+
         ]);
 
-
+        $order = new Order();
+        $order->user_id = Auth::id();
+        $order->total_price = $validated['budget'];
+        $order->total_quantity = $validated['quantity'];
+        $order->name = $validated['name'];
+        $order->phone = $validated['phone']; // pas de paiement pour les commandes personnalisées
+        $order->shipping_address = $validated['shipping_address'];
+        $order->status = 'pending'; // par défaut
+       // $order->total_quantity = 1; // par défaut
+        $order->save();
 
         $customOrder = new CustomOrder();
+        $customOrder->order_id = $order->id; // Associer la commande personnalisée à la commande
         $customOrder->client_id = Auth::id();
         $customOrder->title = $validated['title'];
         $customOrder->description = $validated['description'];
         $customOrder->budget = $validated['budget'];
+        $customOrder->quantity = $validated['quantity'];
         $customOrder->category_id = $validated['category_id'];
         $customOrder->status = 'waiting_for_vendor'; // par défaut
         $customOrder->materials = $validated['material'] ?? null; // valeur par défaut null
@@ -52,6 +69,7 @@ class CustomOrderController extends Controller
             $imageUrl = Storage::url($path); // Convertir le chemin de stockage local en URL
             $customOrder->image = "http://127.0.0.1:8000" . $imageUrl; // convertir path de storage local ->url
         }
+
         $customOrder->save();
 
         return response()->json(['message' => 'Commande personnalisée créée avec succès.', 'order' => $customOrder]);

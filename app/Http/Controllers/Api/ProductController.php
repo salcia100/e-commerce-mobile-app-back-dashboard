@@ -15,7 +15,7 @@ class ProductController extends Controller
     // Afficher la liste des produits
     public function index()
     {
-        return Product::where('status', 'approved')->get();
+        return Product::where('status', 'approved')->inRandomOrder()->get();
     }
 
 

@@ -88,6 +88,11 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/payment-success', [OrderController::class, 'paymentSuccess']);
     Route::get('/checkout-failed', [OrderController::class, 'checkoutFailed']);
 
+    Route::post('/checkoutPendingOrder/{order_id}', [OrderController::class, 'checkoutPendingOrder']);
+    Route::post('/pay-on-delivery/{orderId}', [OrderController::class, 'payOnDelivery']);
+
+
+
     //commande
     Route::get('/orders', [OrderController::class, 'getAllOrders']);
     Route::get('/order/{id}', [OrderController::class, 'getOrderById']);
