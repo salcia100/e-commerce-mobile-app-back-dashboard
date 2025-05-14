@@ -106,7 +106,7 @@ class ProductController extends Controller
         $search = $request->query('q');
 
         // Rechercher dans les produits par nom ou catégorie
-        $products = Product::where('name', 'like', "%{$search}%")
+        $products = Product::where('name', 'like', "%{$search}%")->where('status', 'approved')
             //->orWhere('category', 'like', "%{$search}%")
             ->get();
 
@@ -159,7 +159,7 @@ class ProductController extends Controller
     public function getproductByVendor()
     {
         $user = Auth::user();
-        $products = $user->products;
+        $products = $user->products()->where('status', 'approved')->get();
         // Vérifier si le vendeur a des produits
         if ($products->isEmpty()) {
             return response()->json(['message' => 'Aucun produit trouvé pour ce vendeur'], 404);
@@ -188,7 +188,7 @@ class ProductController extends Controller
 
     public function filter(Request $request)
     {
-        $query = Product::query();
+        $query = Product::query()->where('status', 'approved'); // Filtrer uniquement les produits approuvés
 
         // Filtrer par prix (min et max)
         if ($request->has('min_price') && $request->has('max_price')) {
@@ -199,11 +199,12 @@ class ProductController extends Controller
         if ($request->has('colors') && is_array($request->colors) && count($request->colors) > 0) {
             // Assure-toi que 'colors' est un tableau
             $colors = $request->colors;
-            if (is_array($colors)) {
-                $query->whereIn('color', $colors);
-            } else {
-                return response()->json(['error' => 'Les couleurs doivent être envoyées sous forme de tableau.'], 400);
-            }
+            // Appliquer un filtre pour chaque couleur (OU logique)
+            $query->where(function ($q) use ($colors) {
+                foreach ($colors as $color) {
+                    $q->orWhereJsonContains('color', $color);
+                }
+            });
         }
 
         // Filtrer par rating
@@ -277,13 +278,13 @@ class ProductController extends Controller
 
 
     public function approveProduct($id)
-{
-    $product = Product::findOrFail($id);
-    $product->status = 'approved';
-    $product->save();
+    {
+        $product = Product::findOrFail($id);
+        $product->status = 'approved';
+        $product->save();
 
-    return response()->json(['message' => 'Product approved successfully']);
-}
+        return response()->json(['message' => 'Product approved successfully']);
+    }
     public function rejectProduct($id)
     {
         $product = Product::findOrFail($id);
