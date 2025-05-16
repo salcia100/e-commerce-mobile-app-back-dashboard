@@ -19,6 +19,7 @@
                 <th>ID</th>
                 <th>Client Name</th>
                 <th>Phone</th>
+                <th>Shipping Address</th>
                 <th>Total Quantity</th>
                 <th>Total Price($)</th>
                 <th>Status</th>
@@ -32,17 +33,20 @@
                 <td>{{ $order->id }}</td>
                 <td>{{ $order->name }}</td>
                 <td>{{ $order->phone }}</td>
+                <td>{{ $order->shipping_address}}</td>
                 <td>{{ $order->total_quantity }}</td>
                 <td>{{ $order->total_price }}</td>
                 <td>
-                    @if ($order->status == 'PENDING')
+                    @if ($order->status == 'pending')
                         <span class="badge bg-warning">Pending</span>
-                    @elseif ($order->status == 'COMPLETED')
+                    @elseif ($order->status == 'completed')
                         <span class="badge bg-success">Completed</span>
-                    @elseif ($order->status == 'CANCELED')
+                    @elseif ($order->status == 'canceled')
                         <span class="badge bg-danger">Canceled</span>
-                    @elseif ($order->status == 'PAID')
+                    @elseif ($order->status == 'paid')
                         <span class="badge bg-info">Paid</span>
+                    @elseif ($order->status == 'awaiting_delivery')
+                        <span class="badge bg-primary">Awaiting_delivery</span>
                     @endif
                 </td>
                 <td>{{ $order->created_at->format('d/m/Y') }}</td>

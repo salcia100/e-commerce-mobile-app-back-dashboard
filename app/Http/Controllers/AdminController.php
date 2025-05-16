@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\CustomOrder;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class AdminController extends Controller
 {
@@ -27,6 +28,22 @@ class AdminController extends Controller
         $customOrder = CustomOrder::all();
 
 
+            // Groupement par mois
+    $monthlyEarnings = Order::selectRaw('MONTH(created_at) as month, SUM(total_price) as total')
+        ->groupBy('month')
+        ->orderBy('month')
+        ->pluck('total', 'month');
+
+    $monthlyLabels = [];
+    $monthlyData = [];
+$adminEarnings = []; // 10% des ventes
+
+    foreach (range(1, 6) as $month) {
+        $monthlyLabels[] = Carbon::create()->month($month)->format('M'); // Jan, Feb, ...
+        $monthlyData[] = $monthlyEarnings[$month] ?? 0;
+        $adminEarnings[] = round(($monthlyEarnings[$month] ?? 0) * 0.10, 2); // 10% arrondi à 2 décimales
+    }
+
 
         // Meilleurs vendeurs par chiffre d'affaires
         $topSellers = OrderItem::select('users.id as user_id', 'users.name', DB::raw('SUM(order_items.price) as total_revenue'))
@@ -41,7 +58,7 @@ class AdminController extends Controller
 
 
 
-        return view('dashboard.admin', compact('users', 'userCount', 'avatars', 'products', 'productCount', 'categories', 'orders', 'orderCount', 'topSellers', 'customOrder'));
+        return view('dashboard.admin', compact('users', 'userCount', 'avatars', 'products', 'productCount', 'categories', 'orders', 'orderCount', 'topSellers', 'customOrder', 'monthlyLabels', 'monthlyData', 'adminEarnings'));
     }
-    
+
 }
