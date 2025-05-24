@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AvatarController;
 use App\Http\Controllers\Api\CustomOrderController;
+use App\Models\User;
 
 
 /*
@@ -49,6 +50,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+
     Route::get('/avatars', [AvatarController::class, 'index']);  // Afficher tous les avatars
     Route::post('auth/profile/update', [AuthController::class, 'updateAvatar']);
 
@@ -142,3 +144,8 @@ Route::post('/verify-seller/{user}', [AuthController::class, 'verifySeller']);
 
 // Route to unverify seller
 Route::post('/unverify-seller/{user}', [AuthController::class, 'unverifySeller']);
+
+
+
+
+

@@ -178,4 +178,7 @@ class AuthController extends Controller
         ]);
         return response()->json(['success' => true, 'message' => 'User unverified successfully']);
     }
+
+
+    
 }

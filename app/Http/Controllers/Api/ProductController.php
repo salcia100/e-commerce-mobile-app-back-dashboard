@@ -37,9 +37,7 @@ class ProductController extends Controller
             'review' => 'nullable|string',
 
         ]);
-        /*$imagePath = $request->file('image')->store('product', 'public');  //******storage
-        $imageUrl = Storage::url($imagePath);*/
-
+        
         // Vérifier si l'image est un fichier ou une URL
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('product', 'public');
@@ -102,18 +100,17 @@ class ProductController extends Controller
      */
     public function search(Request $request)
     {
-        // Récupérer la valeur du paramètre 'q' dans la requête
         $search = $request->query('q');
 
-        // Rechercher dans les produits par nom ou catégorie
-        $products = Product::where('name', 'like', "%{$search}%")->where('status', 'approved')
-            //->orWhere('category', 'like', "%{$search}%")
+        $products = Product::where('status', 'approved')
+            ->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            })
             ->get();
 
-        // Retourner les produits sous forme de JSON
         return response()->json($products);
     }
-
 
     /**
      * Update the specified resource in storage.
