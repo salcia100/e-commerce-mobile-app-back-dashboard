@@ -146,6 +146,7 @@ class CustomOrderController extends Controller
             ->with('client')
             ->with('client.avatar')
             ->with('acceptedVendor')
+            ->with('order')
             ->get();
 
         return response()->json(['MycustomOrders' => $orders]);

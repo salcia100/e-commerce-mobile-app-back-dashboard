@@ -118,37 +118,42 @@
 
         .content-section {
             display: none;
+            /* Hide all sections by default */
         }
 
         .active-section {
             display: block;
+            /* Show the active section */
         }
- .dashboard-main {
-  display: stretch;
-    flex-direction: row;
-  gap: 2rem;
-  align-items: stretch; /* 👈 Stretch both children to the same height */
-  margin-top: 3rem;
-}
 
-.top-sellers-card {
-  flex: 1;
-  max-width: 30%;
-  height: 300px;
-  overflow-y: auto;
-  padding: 1rem 1.5rem;
-}
-       .circular-wrapper {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-}
+        .dashboard-main {
+            display: stretch;
+            flex-direction: row;
+            gap: 2rem;
+            align-items: stretch;
+            /*graphique and top 5 vendor in same row*/
+            margin-top: 3rem;
+        }
 
-.circular-card {
-  width: 100%;
-  box-shadow: none;
-  padding: 0.5rem 0;
-}
+        .top-sellers-card {
+            flex: 1;
+            max-width: 30%;
+            height: 300px;
+            overflow-y: auto;
+            padding: 1rem 1.5rem;
+        }
+
+        .circular-wrapper {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .circular-card {
+            width: 100%;
+            box-shadow: none;
+            padding: 0.5rem 0;
+        }
 
         .circular-progress {
             position: relative;
@@ -223,7 +228,8 @@
             <div class="dashboard-main" style="display: flex; gap: 2rem; align-items: flex-start; margin-top: 3rem;">
                 <canvas id="earningChart" height="200px" style="flex: 2; max-width: 70%;"></canvas>
 
-                <div class="card top-sellers-card mt-0 p-4" style="flex: 1; max-width: 30%; height: 350px; overflow-y: auto;">
+                <div class="card top-sellers-card mt-0 p-4"
+                    style="flex: 1; max-width: 30%; height: 350px; overflow-y: auto;">
                     <h3 class="text-muted mb-4">🏆 Top 5 Vendeurs</h3>
                     <div class="circular-wrapper" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                         @php
@@ -322,7 +328,7 @@
                 e.preventDefault();
                 const id = link.getAttribute("href").substring(1);
                 sections.forEach(section => {
-                    section.classList.remove("active-section");
+                    section.classList.remove("active-section");  /*hide all section by removing the active_section*/
                 });
                 document.getElementById(id).classList.add("active-section");
             });

@@ -28,21 +28,21 @@ class AdminController extends Controller
         $customOrder = CustomOrder::all();
 
 
-            // Groupement par mois
-    $monthlyEarnings = Order::selectRaw('MONTH(created_at) as month, SUM(total_price) as total')
-        ->groupBy('month')
-        ->orderBy('month')
-        ->pluck('total', 'month');
+        // Groupement par mois
+        $monthlyEarnings = Order::selectRaw('MONTH(created_at) as month, SUM(total_price) as total')
+            ->groupBy('month')
+            ->orderBy('month')
+            ->pluck('total', 'month');//Summaries with month/value pairs
 
-    $monthlyLabels = [];
-    $monthlyData = [];
-$adminEarnings = []; // 10% des ventes
+        $monthlyLabels = [];
+        $monthlyData = [];
+        $adminEarnings = []; // 10% des ventes
 
-    foreach (range(1, 6) as $month) {
-        $monthlyLabels[] = Carbon::create()->month($month)->format('M'); // Jan, Feb, ...
-        $monthlyData[] = $monthlyEarnings[$month] ?? 0;
-        $adminEarnings[] = round(($monthlyEarnings[$month] ?? 0) * 0.10, 2); // 10% arrondi à 2 décimales
-    }
+        foreach (range(1, 6) as $month) {
+            $monthlyLabels[] = Carbon::create()->month($month)->format('M'); // convert a month number into a month name
+            $monthlyData[] = $monthlyEarnings[$month] ?? 0;
+            $adminEarnings[] = round(($monthlyEarnings[$month] ?? 0) * 0.10, 2); // 10% arrondi à 2 décimales
+        }
 
 
         // Meilleurs vendeurs par chiffre d'affaires
