@@ -11,7 +11,6 @@ class AvatarController extends Controller
     // Afficher tous les avatars
     public function index()
     {
-        // Récupérer tous les avatars depuis la base de données
         $avatars = Avatar::all();
         return response()->json($avatars);
     }
@@ -55,28 +54,8 @@ class AvatarController extends Controller
         // Retourner une réponse de succès
         return response()->json(['message' => 'Avatar supprimé avec succès']);
     }
-  /*    public function update(Request $request)
-    {
-        $request->validate([
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        ]);
 
-        $avatar = Avatar::findOrFail($request->id);
-
-        if ($request->hasFile('image')) {
-            // Supprimer l'ancienne image
-            if ($avatar->image_path && Storage::disk('public')->exists($avatar->image_path)) {
-                Storage::disk('public')->delete($avatar->image_path);
-            }
-
-            $path = $request->file('image')->store('avatars', 'public');
-            $avatar->image_path = $path;
-        }
-
-        $avatar->save();
-
-        return response()->json(['message' => 'Avatar updated successfully']);
-    }*/
+    
         public function update(Request $request, $id)
     {
         $avatar = Avatar::find($id);
@@ -98,13 +77,13 @@ class AvatarController extends Controller
             $avatar->image_path = "http://127.0.0.1:8000" . Storage::url($imagePath);
         }
         $avatar->save();
-        
+
         return response()->json([
             'message' => 'avatar successfully updated',
             'avatar' => $avatar
         ]);
     }
-    
+
 
 
 }

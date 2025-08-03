@@ -153,6 +153,8 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Your request has been sent to the admin.']);
     }
+
+
     public function verifySeller(User $user)
     {
         $user->is_verified_seller = 1; // Set the seller to verified
@@ -165,6 +167,8 @@ class AuthController extends Controller
         ]);
         return response()->json(['success' => true, 'message' => 'User verified successfully']);
     }
+
+
     public function unverifySeller(User $user)
     {
         // Laravel does User::find($id) automatically for you via Route Model Binding
@@ -180,5 +184,5 @@ class AuthController extends Controller
     }
 
 
-    
+
 }
